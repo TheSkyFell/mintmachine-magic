@@ -1,5 +1,6 @@
 package com.mintmachine.magic;
 
+import com.mojang.serialization.DataResult;
 import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
@@ -29,7 +30,8 @@ import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 public final class ForgeEssences {
     private ForgeEssences() {}
 
-    static final ResourceLocation COMPONENT = ResourceLocation.fromNamespaceAndPath("forbidden_arcanus", "essence_data");
+    static final ResourceLocation COMPONENT =
+            ResourceLocation.fromNamespaceAndPath("forbidden_arcanus", "essence_data");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     static Path file() {
@@ -42,7 +44,8 @@ public final class ForgeEssences {
             try (Reader r = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
                 return JsonParser.parseReader(r).getAsJsonObject();
             } catch (Exception e) {
-                MagicBalance.LOG.error("[Magic Balance] {} can't be read ({}); using the pack's values", path, e.toString());
+                MagicBalance.LOG.error("[Magic Balance] {} can't be read ({}); using the pack's values", path,
+                        e.toString());
                 return EssenceTable.defaults();
             }
         }
@@ -61,18 +64,25 @@ public final class ForgeEssences {
     static void onModifyDefaultComponents(ModifyDefaultComponentsEvent event) {
         DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.get(COMPONENT);
         if (type == null || type.codec() == null) {
-            MagicBalance.LOG.info("[Magic Balance] Forbidden & Arcanus's essence values not found; forge values not set");
+            MagicBalance.LOG.info(
+                    "[Magic Balance] Forbidden & Arcanus's essence values not found; forge values not set");
             return;
         }
         StringBuilder problems = new StringBuilder();
         Map<String, EssenceTable.Essence> table = EssenceTable.parse(load(), problems);
-        if (!problems.isEmpty()) MagicBalance.LOG.warn("[Magic Balance] forge_essences.json: {}", problems);
+        if (!problems.isEmpty()) {
+            MagicBalance.LOG.warn("[Magic Balance] forge_essences.json: {}", problems);
+        }
         int done = 0;
         for (Map.Entry<String, EssenceTable.Essence> e : table.entrySet()) {
             ResourceLocation id = ResourceLocation.tryParse(e.getKey());
-            if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) continue;
+            if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
+                continue;
+            }
             Object value = decode(type.codec(), e.getValue().json(), e.getKey());
-            if (value == null) continue;
+            if (value == null) {
+                continue;
+            }
             event.modify(BuiltInRegistries.ITEM.get(id), builder -> set(builder, type, value));
             done++;
         }
@@ -80,9 +90,10 @@ public final class ForgeEssences {
     }
 
     private static Object decode(Codec<?> codec, JsonObject json, String item) {
-        var result = codec.parse(JsonOps.INSTANCE, json);
+        DataResult<?> result = codec.parse(JsonOps.INSTANCE, json);
         if (result.error().isPresent()) {
-            MagicBalance.LOG.warn("[Magic Balance] {}: forge value {} not accepted: {}", item, json, result.error().get().message());
+            MagicBalance.LOG.warn("[Magic Balance] {}: forge value {} not accepted: {}", item, json,
+                    result.error().get().message());
             return null;
         }
         return result.result().orElse(null);

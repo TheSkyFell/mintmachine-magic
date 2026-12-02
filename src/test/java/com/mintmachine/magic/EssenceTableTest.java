@@ -27,7 +27,8 @@ class EssenceTableTest {
     void badEntriesAreLeftOutAndReported() {
         StringBuilder problems = new StringBuilder();
         Map<String, EssenceTable.Essence> t = EssenceTable.parse(JsonParser.parseString(
-                "{\"essences\":{\"a:b\":{\"type\":\"AUREAL\",\"amount\":3},\"a:c\":{\"type\":\"mana\",\"amount\":3},\"a:d\":{\"type\":\"souls\",\"amount\":0}}}")
+                "{\"essences\":{\"a:b\":{\"type\":\"AUREAL\",\"amount\":3},\"a:c\":{\"type\":\"mana\",\"amount\":3},"
+                + "\"a:d\":{\"type\":\"souls\",\"amount\":0}}}")
                 .getAsJsonObject(), problems);
         assertEquals(Map.of("a:b", new EssenceTable.Essence("aureal", 3)), t);
         assertTrue(problems.toString().contains("a:c"));

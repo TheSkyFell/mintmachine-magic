@@ -15,9 +15,13 @@ public final class TwilightHooks {
     static int countIn(ClassNode target) {
         int calls = 0;
         for (MethodNode m : target.methods) {
-            if (m.name.contains("mintmachine_magic$")) continue;
+            if (m.name.contains("mintmachine_magic$")) {
+                continue;
+            }
             for (AbstractInsnNode insn : m.instructions) {
-                if (insn instanceof MethodInsnNode call && call.name.contains("mintmachine_magic$")) calls++;
+                if (insn instanceof MethodInsnNode call && call.name.contains("mintmachine_magic$")) {
+                    calls++;
+                }
             }
         }
         return calls;

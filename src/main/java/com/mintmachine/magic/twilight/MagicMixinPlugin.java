@@ -18,18 +18,38 @@ public final class MagicMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.endsWith("TwilightPortalMixin")) return loaded("twilightforest") && loaded("botania");
+        if (mixinClassName.endsWith("TwilightPortalMixin")) {
+            return loaded("twilightforest") && loaded("botania");
+        }
         return true;
     }
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-        if (mixinClassName.endsWith("TwilightPortalMixin")) TwilightHooks.found += TwilightHooks.countIn(targetClass);
+        if (mixinClassName.endsWith("TwilightPortalMixin")) {
+            TwilightHooks.found += TwilightHooks.countIn(targetClass);
+        }
     }
 
-    @Override public void onLoad(String mixinPackage) {}
-    @Override public String getRefMapperConfig() { return null; }
-    @Override public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
-    @Override public List<String> getMixins() { return null; }
-    @Override public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
+    @Override
+    public void onLoad(String mixinPackage) {
+    }
+
+    @Override
+    public String getRefMapperConfig() {
+        return null;
+    }
+
+    @Override
+    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
+    }
+
+    @Override
+    public List<String> getMixins() {
+        return null;
+    }
+
+    @Override
+    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+    }
 }

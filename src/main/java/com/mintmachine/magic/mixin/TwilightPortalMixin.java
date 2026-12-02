@@ -18,8 +18,12 @@ import net.minecraft.world.level.Level;
  */
 @Mixin(targets = "twilightforest.block.TFPortalBlock")
 public abstract class TwilightPortalMixin {
-    @Inject(method = "tryToCreatePortal", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;shrink(I)V"), cancellable = true)
-    private void mintmachine_magic$portalPrice(Level level, BlockPos pos, ItemEntity catalyst, Player player, CallbackInfoReturnable<Boolean> cir) {
-        if (!TwilightPortal.allow(level, pos, player)) cir.setReturnValue(false);
+    @Inject(method = "tryToCreatePortal", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/ItemStack;shrink(I)V"), cancellable = true)
+    private void mintmachine_magic$portalPrice(Level level, BlockPos pos, ItemEntity catalyst, Player player,
+            CallbackInfoReturnable<Boolean> cir) {
+        if (!TwilightPortal.allow(level, pos, player)) {
+            cir.setReturnValue(false);
+        }
     }
 }
