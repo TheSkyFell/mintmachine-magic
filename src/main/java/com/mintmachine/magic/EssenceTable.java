@@ -29,30 +29,52 @@ public final class EssenceTable {
         }
     }
 
-    /** Item id to value, in file order. Entries with an unknown type or an amount below 1 are left out. */
+    /**
+     * Item id to value, in file order. An entry with an unknown type, or an amount that isn't a whole number of 1 or
+     * more, is left out and named in {@code problems}; a value of the wrong kind (a list where a word should be, say)
+     * is treated the same way, so one typo can't stop the game loading.
+     */
     public static Map<String, Essence> parse(JsonObject file, StringBuilder problems) {
         Map<String, Essence> out = new LinkedHashMap<>();
-        JsonObject essences = file.getAsJsonObject("essences");
-        if (essences == null) {
+        JsonElement all = file.get("essences");
+        if (all == null || !all.isJsonObject()) {
             problems.append("no \"essences\" object; ");
             return out;
         }
-        for (Map.Entry<String, JsonElement> e : essences.entrySet()) {
+        for (Map.Entry<String, JsonElement> e : all.getAsJsonObject().entrySet()) {
             if (!e.getValue().isJsonObject()) {
                 problems.append(e.getKey()).append(": not an object; ");
                 continue;
             }
             JsonObject o = e.getValue().getAsJsonObject();
-            String type = o.has("type") ? o.get("type").getAsString().toLowerCase(Locale.ROOT) : "";
-            int amount = o.has("amount") ? o.get("amount").getAsInt() : 0;
+            String type = word(o.get("type"));
+            int amount = amount(o.get("amount"));
             if (!TYPES.contains(type) || amount < 1) {
-                problems.append(e.getKey())
-                        .append(": needs a type (aureal, souls, blood, experience) and an amount of 1 or more; ");
+                problems.append(e.getKey()).append(": needs a type (aureal, souls, blood, experience) and a whole ")
+                        .append("amount of 1 or more; ");
                 continue;
             }
             out.put(e.getKey(), new Essence(type, amount));
         }
         return out;
+    }
+
+    /** A plain value as lower-case text; "" if missing or a list or object. */
+    private static String word(JsonElement v) {
+        return v != null && v.isJsonPrimitive() ? v.getAsString().toLowerCase(Locale.ROOT) : "";
+    }
+
+    /** A whole number of 1 or more (written as a number or as text); 0 for anything else. */
+    private static int amount(JsonElement v) {
+        if (v == null || !v.isJsonPrimitive()) {
+            return 0;
+        }
+        try {
+            double d = v.getAsDouble();
+            return d >= 1 && d <= Integer.MAX_VALUE && d == Math.floor(d) ? (int) d : 0;
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     /** The values the pack ships with (the old magic_forge_essences.js, with the Aureal Bottle raised to 120). */
