@@ -24,22 +24,35 @@ public final class ForgeTooltips {
 
     static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
-        if (stack.isEmpty()) return;
+        if (stack.isEmpty()) {
+            return;
+        }
         if (!looked) {
             type = BuiltInRegistries.DATA_COMPONENT_TYPE.get(ForgeEssences.COMPONENT);
             looked = true;
         }
-        if (type == null || type.codec() == null) return;
+        if (type == null || type.codec() == null) {
+            return;
+        }
         Object value = stack.get(type);
-        if (value == null) return;
+        if (value == null) {
+            return;
+        }
         JsonElement json = encode(type.codec(), value);
-        if (json == null || !json.isJsonObject()) return;
+        if (json == null || !json.isJsonObject()) {
+            return;
+        }
         JsonObject o = json.getAsJsonObject();
-        if (!o.has("amount") || !o.has("type")) return;
+        if (!o.has("amount") || !o.has("type")) {
+            return;
+        }
         int amount = o.get("amount").getAsInt();
-        if (amount <= 0) return;
+        if (amount <= 0) {
+            return;
+        }
         String name = EssenceTable.displayName(o.get("type").getAsString());
-        event.getToolTip().add(Component.literal("Hephaestus Forge: " + amount + " " + name).withStyle(ChatFormatting.GOLD));
+        event.getToolTip().add(Component.literal("Hephaestus Forge: " + amount + " " + name)
+                .withStyle(ChatFormatting.GOLD));
     }
 
     @SuppressWarnings("unchecked")

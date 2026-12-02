@@ -13,14 +13,18 @@ public final class TwilightRules {
         int colon = id.indexOf(':');
         String ns = colon < 0 ? "minecraft" : id.substring(0, colon);
         String path = colon < 0 ? id : id.substring(colon + 1);
-        if (path.startsWith("floating_")) path = path.substring("floating_".length());
+        if (path.startsWith("floating_")) {
+            path = path.substring("floating_".length());
+        }
         return ns + ":" + path;
     }
 
     /** How many different flowers stand on the pool's rim. */
     public static int kinds(Collection<String> ids) {
         Set<String> out = new HashSet<>();
-        for (String id : ids) out.add(kind(id));
+        for (String id : ids) {
+            out.add(kind(id));
+        }
         return out.size();
     }
 
@@ -30,8 +34,12 @@ public final class TwilightRules {
      */
     public static int[] drain(int[] mana, long cost) {
         long total = 0;
-        for (int m : mana) total += Math.max(0, m);
-        if (total < cost) return null;
+        for (int m : mana) {
+            total += Math.max(0, m);
+        }
+        if (total < cost) {
+            return null;
+        }
         int[] take = new int[mana.length];
         long left = cost;
         for (int i = 0; i < mana.length && left > 0; i++) {

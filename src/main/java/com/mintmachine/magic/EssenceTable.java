@@ -9,9 +9,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 /**
- * The Hephaestus Forge values (Forbidden &amp; Arcanus's {@code essence_data} component) that other schools' items carry
- * in this pack, read from config/mintmachine_magic/forge_essences.json. Plain Java (Gson only), so it can be tested
- * without the game.
+ * The Hephaestus Forge values (Forbidden &amp; Arcanus's {@code essence_data} component) that other schools' items
+ * carry in this pack, read from config/mintmachine_magic/forge_essences.json. Plain Java (Gson only), so it can be
+ * tested without the game.
  */
 public final class EssenceTable {
     private EssenceTable() {}
@@ -45,7 +45,8 @@ public final class EssenceTable {
             String type = o.has("type") ? o.get("type").getAsString().toLowerCase(java.util.Locale.ROOT) : "";
             int amount = o.has("amount") ? o.get("amount").getAsInt() : 0;
             if (!TYPES.contains(type) || amount < 1) {
-                problems.append(e.getKey()).append(": needs a type (aureal, souls, blood, experience) and an amount of 1 or more; ");
+                problems.append(e.getKey())
+                        .append(": needs a type (aureal, souls, blood, experience) and an amount of 1 or more; ");
                 continue;
             }
             out.put(e.getKey(), new Essence(type, amount));
@@ -58,13 +59,21 @@ public final class EssenceTable {
         JsonObject file = new JsonObject();
         JsonArray about = new JsonArray();
         for (String line : new String[] {
-                "Hephaestus Forge (Forbidden & Arcanus) values for other schools' items. Each item here goes straight into the forge's matching essence slot, and its tooltip shows the value.",
-                "Types: aureal, souls, blood, experience. Delete this file to get the pack's values back; changes need a restart, and players and the server need the same file.",
-                "Experience: twice the item's experience points, the rate the forge pays for a Bottle o' Enchanting (15 for about 7 points). An Experience Droplet is worth what it bottles into: 15.",
+                "Hephaestus Forge (Forbidden & Arcanus) values for other schools' items. Each item here goes "
+                        + "straight into the forge's matching essence slot, and its tooltip shows the value.",
+                "Types: aureal, souls, blood, experience. Delete this file to get the pack's values back; changes "
+                + "need a restart, and players and the server need the same file.",
+                "Experience: twice the item's experience points, the rate the forge pays for a Bottle o' Enchanting "
+                + "(15 for about 7 points). An Experience Droplet is worth what it bottles into: 15.",
                 "Souls: Soulium Dust counts as a Soul (1), like a Lost Soul's drop.",
-                "Aureal: the mana or Source that went in, at 500 mana = 55.6 Source = 1 Aureal: Source Gem 9 (500 Source), Mana Pearl 12, Pixie Dust 13, Mana Diamond 20. The Aureal Bottle is 120 (splash 100): at its own 35 it cost 18 times as many Shipping Bin spurs per Aureal as coal through a fuel generator. Drinking one fills the player's own Aureal by the same amount (up to 100).",
-                "Astral Sorcery: Stardust 2 (about 0.8 per iron ingot through Create: Astral Sorcery), Illumination Powder 1. Thaumaturge: a Vis Crystal 1, Salis Mundus 3. Enchanted: Whiff of Magic 2.",
-                "Blood: Enchanted's Demonic Blood 500 (distilled from Diamond Vapour and a Blaze Rod). Forge rituals ask for 375 to 20,000."}) {
+                "Aureal: the mana or Source that went in, at 500 mana = 55.6 Source = 1 Aureal: Source Gem 9 (500 "
+                + "Source), Mana Pearl 12, Pixie Dust 13, Mana Diamond 20. The Aureal Bottle is 120 (splash 100): at "
+                + "its own 35 it cost 18 times as many Shipping Bin spurs per Aureal as coal through a fuel "
+                + "generator. Drinking one fills the player's own Aureal by the same amount (up to 100).",
+                "Astral Sorcery: Stardust 2 (about 0.8 per iron ingot through Create: Astral Sorcery), Illumination "
+                + "Powder 1. Thaumaturge: a Vis Crystal 1, Salis Mundus 3. Enchanted: Whiff of Magic 2.",
+                "Blood: Enchanted's Demonic Blood 500 (distilled from Diamond Vapour and a Blaze Rod). Forge rituals "
+                + "ask for 375 to 20,000."}) {
             about.add(line);
         }
         file.add("_about", about);
@@ -101,6 +110,7 @@ public final class EssenceTable {
 
     /** "aureal" → "Aureal", for the tooltip. */
     public static String displayName(String type) {
-        return type.isEmpty() ? type : Character.toUpperCase(type.charAt(0)) + type.substring(1).toLowerCase(java.util.Locale.ROOT);
+        return type.isEmpty() ? type : Character.toUpperCase(type.charAt(0)) + type.substring(1)
+                .toLowerCase(java.util.Locale.ROOT);
     }
 }

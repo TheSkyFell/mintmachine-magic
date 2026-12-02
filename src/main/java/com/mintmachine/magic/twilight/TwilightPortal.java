@@ -36,8 +36,8 @@ import velrondevs.botania.api.mana.ManaPool;
  * The extra price of a Twilight Forest portal (owner, 12-01: the portal comes after the Gaia Guardian). Twilight Forest
  * itself checks the pool, that every block on its rim carries a plant from {@code twilightforest:portal/decoration}
  * (the pack's tag file lists only late Botania flowers) and that the thrown item is in
- * {@code twilightforest:portal/activator} (the pack's Twilight Key). Just before it uses up the key, the mixin asks this
- * class, which also wants:
+ * {@code twilightforest:portal/activator} (the pack's Twilight Key). Just before it uses up the key, the mixin asks
+ * this class, which also wants:
  * <ul>
  * <li>at least {@code min_flower_kinds} different flowers on the rim (a floating flower counts as its flower);</li>
  * <li>{@code mana_cost} mana in Mana Pools within {@code pool_radius} blocks of the key, which it then takes.</li>
@@ -61,7 +61,9 @@ public final class TwilightPortal {
     }
 
     static synchronized Settings settings() {
-        if (settings != null) return settings;
+        if (settings != null) {
+            return settings;
+        }
         Path path = file();
         settings = DEFAULTS;
         try {
@@ -71,15 +73,17 @@ public final class TwilightPortal {
                     settings = new Settings(
                             o.has("mana_cost") ? o.get("mana_cost").getAsLong() : DEFAULTS.manaCost(),
                             o.has("pool_radius") ? o.get("pool_radius").getAsInt() : DEFAULTS.poolRadius(),
-                            o.has("min_flower_kinds") ? o.get("min_flower_kinds").getAsInt() : DEFAULTS.minFlowerKinds());
+                            o.has("min_flower_kinds") ? o.get("min_flower_kinds").getAsInt()
+                            : DEFAULTS.minFlowerKinds());
                 }
             } else {
                 JsonObject o = new JsonObject();
                 o.addProperty("_about", "Twilight Forest portal, on top of Twilight Forest's own rules: the key is the "
-                        + "item tag twilightforest:portal/activator and the rim plants the block tag twilightforest:portal/decoration "
-                        + "(both in kubejs/data/twilightforest/tags). mana_cost: mana taken from Mana Pools within pool_radius "
-                        + "blocks of the thrown key (a full pool holds 1,000,000). min_flower_kinds: different flowers on the rim "
-                        + "(a floating flower counts as its flower). 0 turns a rule off. Restart after editing.");
+                        + "item tag twilightforest:portal/activator and the rim plants the block tag "
+                        + "twilightforest:portal/decoration (both in kubejs/data/twilightforest/tags). mana_cost: mana "
+                        + "taken from Mana Pools within pool_radius blocks of the thrown key (a full pool holds "
+                        + "1,000,000). min_flower_kinds: different flowers on the rim (a floating flower counts as its "
+                        + "flower). 0 turns a rule off. Restart after editing.");
                 o.addProperty("mana_cost", DEFAULTS.manaCost());
                 o.addProperty("pool_radius", DEFAULTS.poolRadius());
                 o.addProperty("min_flower_kinds", DEFAULTS.minFlowerKinds());
@@ -89,7 +93,8 @@ public final class TwilightPortal {
                 }
             }
         } catch (Exception e) {
-            MagicBalance.LOG.error("[Magic Balance] {} can't be read ({}); using the pack's values", path, e.toString());
+            MagicBalance.LOG.error("[Magic Balance] {} can't be read ({}); using the pack's values", path,
+                    e.toString());
             settings = DEFAULTS;
         }
         return settings;
@@ -100,16 +105,21 @@ public final class TwilightPortal {
      * go ahead (the mana has then been taken); false stops it.
      */
     public static boolean allow(Level level, BlockPos pos, @Nullable Player player) {
-        if (level.isClientSide()) return true;
+        if (level.isClientSide()) {
+            return true;
+        }
         try {
             Settings s = settings();
             List<BlockPos> rim = rim(level, pos);
             if (s.minFlowerKinds() > 0) {
                 List<String> flowers = new ArrayList<>();
-                for (BlockPos p : rim) flowers.add(BuiltInRegistries.BLOCK.getKey(level.getBlockState(p.above()).getBlock()).toString());
+                for (BlockPos p : rim) {
+                    flowers.add(BuiltInRegistries.BLOCK.getKey(level.getBlockState(p.above()).getBlock()).toString());
+                }
                 int kinds = TwilightRules.kinds(flowers);
                 if (kinds < s.minFlowerKinds()) {
-                    tell(player, "The portal wants at least " + s.minFlowerKinds() + " different flowers around the pool (" + kinds + " now).");
+                    tell(player, "The portal wants at least " + s.minFlowerKinds()
+                            + " different flowers around the pool (" + kinds + " now).");
                     return false;
                 }
             }
@@ -117,21 +127,29 @@ public final class TwilightPortal {
                 List<ManaPool> pools = pools(level, pos, s.poolRadius());
                 int[] mana = new int[pools.size()];
                 long have = 0;
-                for (int i = 0; i < mana.length; i++) have += mana[i] = Math.max(0, pools.get(i).getCurrentMana());
+                for (int i = 0; i < mana.length; i++) {
+                    have += mana[i] = Math.max(0, pools.get(i).getCurrentMana());
+                }
                 int[] take = TwilightRules.drain(mana, s.manaCost());
                 if (take == null) {
                     tell(player, String.format("The portal needs %,d mana in Mana Pools within %d blocks (%,d there).",
                             s.manaCost(), s.poolRadius(), have));
                     return false;
                 }
-                for (int i = 0; i < take.length; i++) if (take[i] > 0) pools.get(i).receiveMana(-take[i]);
+                for (int i = 0; i < take.length; i++) {
+                    if (take[i] > 0) {
+                        pools.get(i).receiveMana(-take[i]);
+                    }
+                }
             }
             MagicBalance.LOG.info("[Magic Balance] Twilight Forest portal lit at {} in {}{} ({} mana taken)", pos,
-                    level.dimension().location(), player == null ? "" : " by " + player.getGameProfile().getName(), s.manaCost());
+                    level.dimension().location(), player == null ? "" : " by " + player.getGameProfile().getName(),
+                    s.manaCost());
             return true;
         } catch (RuntimeException e) {
             // Never stop a portal over a bug here; say so in the log instead
-            MagicBalance.LOG.error("[Magic Balance] Twilight Forest portal check failed at {}; letting it open", pos, e);
+            MagicBalance.LOG.error("[Magic Balance] Twilight Forest portal check failed at {}; letting it open",
+                    pos, e);
             return true;
         }
     }
@@ -151,7 +169,9 @@ public final class TwilightPortal {
             BlockPos p = todo.poll();
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 BlockPos n = p.relative(d);
-                if (pool.contains(n) || rim.contains(n)) continue;
+                if (pool.contains(n) || rim.contains(n)) {
+                    continue;
+                }
                 if (level.getBlockState(n) == water) {
                     pool.add(n);
                     todo.add(n);
@@ -166,16 +186,23 @@ public final class TwilightPortal {
     /** Mana Pools within {@code radius} blocks, fullest first. */
     static List<ManaPool> pools(Level level, BlockPos pos, int radius) {
         List<ManaPool> out = new ArrayList<>();
-        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-radius, -radius, -radius), pos.offset(radius, radius, radius))) {
-            if (!level.isLoaded(p)) continue;
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-radius, -radius, -radius), pos.offset(radius, radius,
+                radius))) {
+            if (!level.isLoaded(p)) {
+                continue;
+            }
             BlockEntity be = level.getBlockEntity(p);
-            if (be instanceof ManaPool pool) out.add(pool);
+            if (be instanceof ManaPool pool) {
+                out.add(pool);
+            }
         }
         out.sort(Comparator.comparingInt(ManaPool::getCurrentMana).reversed());
         return out;
     }
 
     private static void tell(@Nullable Player player, String text) {
-        if (player != null) player.displayClientMessage(Component.literal(text).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+        if (player != null) {
+            player.displayClientMessage(Component.literal(text).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+        }
     }
 }
