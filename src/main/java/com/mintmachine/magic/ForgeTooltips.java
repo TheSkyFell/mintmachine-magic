@@ -19,18 +19,17 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 public final class ForgeTooltips {
     private ForgeTooltips() {}
 
-    private static DataComponentType<?> type;
-    private static boolean looked;
+    /** Forbidden & Arcanus's component, looked up on the first tooltip (null without Forbidden & Arcanus). */
+    private static final class Essence {
+        static final DataComponentType<?> TYPE = BuiltInRegistries.DATA_COMPONENT_TYPE.get(ForgeEssences.COMPONENT);
+    }
 
     static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         if (stack.isEmpty()) {
             return;
         }
-        if (!looked) {
-            type = BuiltInRegistries.DATA_COMPONENT_TYPE.get(ForgeEssences.COMPONENT);
-            looked = true;
-        }
+        DataComponentType<?> type = Essence.TYPE;
         if (type == null || type.codec() == null) {
             return;
         }

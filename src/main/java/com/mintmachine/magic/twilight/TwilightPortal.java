@@ -72,9 +72,8 @@ public final class TwilightPortal {
                     JsonObject o = JsonParser.parseReader(r).getAsJsonObject();
                     settings = new Settings(
                             o.has("mana_cost") ? o.get("mana_cost").getAsLong() : DEFAULTS.manaCost(),
-                            o.has("pool_radius") ? o.get("pool_radius").getAsInt() : DEFAULTS.poolRadius(),
-                            o.has("min_flower_kinds") ? o.get("min_flower_kinds").getAsInt()
-                            : DEFAULTS.minFlowerKinds());
+                            intOr(o, "pool_radius", DEFAULTS.poolRadius()),
+                            intOr(o, "min_flower_kinds", DEFAULTS.minFlowerKinds()));
                 }
             } else {
                 JsonObject o = new JsonObject();
@@ -98,6 +97,10 @@ public final class TwilightPortal {
             settings = DEFAULTS;
         }
         return settings;
+    }
+
+    private static int intOr(JsonObject o, String key, int fallback) {
+        return o.has(key) ? o.get(key).getAsInt() : fallback;
     }
 
     /**
@@ -128,7 +131,8 @@ public final class TwilightPortal {
                 int[] mana = new int[pools.size()];
                 long have = 0;
                 for (int i = 0; i < mana.length; i++) {
-                    have += mana[i] = Math.max(0, pools.get(i).getCurrentMana());
+                    mana[i] = Math.max(0, pools.get(i).getCurrentMana());
+                    have += mana[i];
                 }
                 int[] take = TwilightRules.drain(mana, s.manaCost());
                 if (take == null) {
@@ -186,8 +190,9 @@ public final class TwilightPortal {
     /** Mana Pools within {@code radius} blocks, fullest first. */
     static List<ManaPool> pools(Level level, BlockPos pos, int radius) {
         List<ManaPool> out = new ArrayList<>();
-        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-radius, -radius, -radius), pos.offset(radius, radius,
-                radius))) {
+        BlockPos from = pos.offset(-radius, -radius, -radius);
+        BlockPos to = pos.offset(radius, radius, radius);
+        for (BlockPos p : BlockPos.betweenClosed(from, to)) {
             if (!level.isLoaded(p)) {
                 continue;
             }

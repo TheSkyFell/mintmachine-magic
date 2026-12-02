@@ -1,5 +1,6 @@
 package com.mintmachine.magic;
 
+import com.mojang.serialization.DataResult;
 import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
@@ -29,8 +30,8 @@ import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 public final class ForgeEssences {
     private ForgeEssences() {}
 
-    static final ResourceLocation COMPONENT = ResourceLocation.fromNamespaceAndPath("forbidden_arcanus",
-            "essence_data");
+    static final ResourceLocation COMPONENT =
+            ResourceLocation.fromNamespaceAndPath("forbidden_arcanus", "essence_data");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     static Path file() {
@@ -89,7 +90,7 @@ public final class ForgeEssences {
     }
 
     private static Object decode(Codec<?> codec, JsonObject json, String item) {
-        var result = codec.parse(JsonOps.INSTANCE, json);
+        DataResult<?> result = codec.parse(JsonOps.INSTANCE, json);
         if (result.error().isPresent()) {
             MagicBalance.LOG.warn("[Magic Balance] {}: forge value {} not accepted: {}", item, json,
                     result.error().get().message());
