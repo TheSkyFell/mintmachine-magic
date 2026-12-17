@@ -2,6 +2,7 @@ package com.mintmachine.magic;
 
 import org.slf4j.Logger;
 
+import com.mintmachine.magic.gates.PortalGates;
 import com.mintmachine.magic.twilight.TwilightHooks;
 import com.mojang.logging.LogUtils;
 
@@ -22,6 +23,10 @@ import net.neoforged.neoforge.common.NeoForge;
  * off.</li>
  * <li>{@link com.mintmachine.magic.twilight.TwilightPortal}: a Twilight Forest portal also takes a mix of flowers and a
  * Mana Pool's worth of mana (config/mintmachine_magic/twilight_portal.json).</li>
+ * <li>{@link PortalGates}: the Aether portal (Starmetal frame, Archmage Spell Book, Source from nearby jars, an Astral
+ * attunement) and the Undergarden portal (Tear of the Goddess, mana from nearby pools, the Verdant Catalyst), and
+ * nobody walks into either dimension without that portal's advancement (config/mintmachine_magic/aether_portal.json,
+ * undergarden_portal.json).</li>
  * </ul>
  * Pieces other packs could use live in their own mods (Botania &amp; Ars Nouveau Balance, Thaumaturge OPAC Compat).
  */
@@ -33,7 +38,12 @@ public final class MagicBalance {
     public MagicBalance(IEventBus modBus) {
         modBus.addListener(ForgeEssences::onModifyDefaultComponents);
         NeoForge.EVENT_BUS.addListener(ForgeTooltips::onTooltip);
+        PortalGates.register();
         modBus.addListener(FMLCommonSetupEvent.class, e -> {
+            String gates = PortalGates.summary();
+            if (!gates.isEmpty()) {
+                LOG.info("[Magic Balance] Portal rules in place: {}", gates);
+            }
             if (!ModList.get().isLoaded("twilightforest") || !ModList.get().isLoaded("botania")) {
                 return;
             }

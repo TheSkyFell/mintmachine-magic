@@ -14,7 +14,7 @@ displayURL="https://github.com/TheSkyFell/mintmachine-magic"
 authors="${mod_authors}"
 credits="Made for the Create: Mint & Machine modpack"
 description='''
-Create: Mint & Machine's own magic choices, moved out of KubeJS scripts so a world loads faster: Hephaestus Forge values for other schools' items, with their tooltips (config/mintmachine_magic/forge_essences.json), the recipes that link Forbidden & Arcanus and Thaumaturge to Botania, Create and Ars Nouveau, recipe edit files for Pack Tweaks (no starmetal seeds; Enchanted's Quicklime from Hearth & Timber's), and a Twilight Forest portal that also needs a mix of late Botania flowers and a Mana Pool's worth of mana (config/mintmachine_magic/twilight_portal.json).
+Create: Mint & Machine's own magic choices, moved out of KubeJS scripts so a world loads faster: Hephaestus Forge values for other schools' items, with their tooltips (config/mintmachine_magic/forge_essences.json), the recipes that link Forbidden & Arcanus and Thaumaturge to Botania, Create and Ars Nouveau, recipe edit files for Pack Tweaks (no starmetal seeds; Enchanted's Quicklime from Hearth & Timber's), a Twilight Forest portal that also needs a mix of late Botania flowers and a Mana Pool's worth of mana (config/mintmachine_magic/twilight_portal.json), and the pack's ways into the Aether (lit with an Archmage Spell Book, Source from nearby Source Jars, an Astral Sorcery attunement) and the Undergarden (lit with a Tear of the Goddess, mana from nearby Mana Pools, a Verdant Catalyst), with nobody walking into either without that portal's advancement (config/mintmachine_magic/aether_portal.json, undergarden_portal.json).
 '''
 
 [[dependencies.${mod_id}]]
@@ -36,5 +36,28 @@ Create: Mint & Machine's own magic choices, moved out of KubeJS scripts so a wor
     modId="twilightforest"
     type="optional"
     versionRange="[4.8,)"
+    ordering="NONE"
+    side="BOTH"
+
+# The Aether and Undergarden portals are only set up when those mods are installed; written against The Aether
+# 1.21.1-1.5.10, The Undergarden 0.9.7, Ars Nouveau 5.14.0 (Source) and Botania (mana).
+[[dependencies.${mod_id}]]
+    modId="aether"
+    type="optional"
+    versionRange="[1.5,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="undergarden"
+    type="optional"
+    versionRange="[0.9,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="ars_nouveau"
+    type="optional"
+    versionRange="[5.14,)"
     ordering="NONE"
     side="BOTH"

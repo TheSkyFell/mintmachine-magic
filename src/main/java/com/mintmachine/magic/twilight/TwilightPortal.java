@@ -188,7 +188,7 @@ public final class TwilightPortal {
     }
 
     /** Mana Pools within {@code radius} blocks, fullest first. */
-    static List<ManaPool> pools(Level level, BlockPos pos, int radius) {
+    public static List<ManaPool> pools(Level level, BlockPos pos, int radius) {
         List<ManaPool> out = new ArrayList<>();
         BlockPos from = pos.offset(-radius, -radius, -radius);
         BlockPos to = pos.offset(radius, radius, radius);
