@@ -19,7 +19,7 @@ class GateRulesTest {
         assertEquals(40_000, GateRules.AETHER_DEFAULTS.sourceCost());
         assertEquals("astralsorcery:attune_player", GateRules.AETHER_DEFAULTS.advancement());
         assertEquals(1_000_000, GateRules.UNDERGARDEN_DEFAULTS.manaCost());
-        assertTrue(GateRules.UNDERGARDEN_DEFAULTS.useUpLighter());
+        assertFalse(GateRules.UNDERGARDEN_DEFAULTS.useUpLighter());
         assertEquals("undergarden:undergarden/catalyst", GateRules.UNDERGARDEN_DEFAULTS.advancement());
     }
 
@@ -50,7 +50,7 @@ class GateRulesTest {
         GateRules.UndergardenSettings s = GateRules.undergarden(o, problems);
         assertEquals(1_000_000, s.manaCost());
         assertEquals(12, s.poolRadius());
-        assertTrue(s.useUpLighter());
+        assertFalse(s.useUpLighter());
         assertEquals("undergarden:undergarden/catalyst", s.advancement());
         assertEquals(List.of("mana_cost should be a number", "use_up_lighter should be true or false",
                 "advancement should be text"), problems);

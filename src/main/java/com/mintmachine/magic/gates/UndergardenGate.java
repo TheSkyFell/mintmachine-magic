@@ -27,7 +27,7 @@ import quek.undergarden.item.CatalystItem;
 /**
  * The Undergarden portal (owner, 12-16): the Undergarden's own frame ({@code undergarden:portal_frame_blocks}, stone
  * and deepslate bricks), lit by right-clicking it with an item from {@code mintmachine_magic:undergarden_portal_lighters}
- * (the Tear of the Goddess, used up), by a player who has the advancement (the pack makes it "get a Verdant Catalyst",
+ * (the pack's Verdant Catalyst, kept), by a player who has the advancement (the pack makes it "get a Verdant Catalyst",
  * which only an Enchanted rite makes), while Mana Pools within a few blocks hold enough mana, which is taken. The
  * Undergarden's Catalyst and Crumbling Catalyst no longer light it (their recipes are removed by the pack). Settings in
  * config/mintmachine_magic/undergarden_portal.json (written on first use).

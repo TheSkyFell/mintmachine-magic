@@ -24,7 +24,7 @@ import net.neoforged.neoforge.common.NeoForge;
  * <li>{@link com.mintmachine.magic.twilight.TwilightPortal}: a Twilight Forest portal also takes a mix of flowers and a
  * Mana Pool's worth of mana (config/mintmachine_magic/twilight_portal.json).</li>
  * <li>{@link PortalGates}: the Aether portal (Starmetal frame, Archmage Spell Book, Source from nearby jars, an Astral
- * attunement) and the Undergarden portal (Tear of the Goddess, mana from nearby pools, the Verdant Catalyst), and
+ * attunement) and the Undergarden portal (the Verdant Catalyst, mana from nearby pools), and
  * nobody walks into either dimension without that portal's advancement (config/mintmachine_magic/aether_portal.json,
  * undergarden_portal.json).</li>
  * </ul>

@@ -1,6 +1,6 @@
 {
   "replace": false,
   "values": [
-    { "id": "enchanted:tear_of_the_goddess", "required": false }
+    { "id": "kubejs:verdant_catalyst", "required": false }
   ]
 }

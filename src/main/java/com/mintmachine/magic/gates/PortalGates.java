@@ -135,9 +135,10 @@ public final class PortalGates {
         return player.getAdvancements().getOrStartProgress(holder).isDone();
     }
 
+    /** In chat, where long lines wrap, rather than one line across the action bar. */
     static void tell(@Nullable Player player, Component text) {
         if (player != null) {
-            player.displayClientMessage(text.copy().withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            player.displayClientMessage(text.copy().withStyle(ChatFormatting.LIGHT_PURPLE), false);
         }
     }
 

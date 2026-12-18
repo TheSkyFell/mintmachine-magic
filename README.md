@@ -7,8 +7,10 @@ The pack's own magic choices: Hephaestus Forge values and tooltips for other sch
 (1.3.0) The pack's ways into the Aether and the Undergarden:
 
 - **Aether:** a frame of the blocks in `aether:aether_portal_blocks` (the pack sets it to its Starmetal Block), lit by right-clicking it with an item from `mintmachine_magic:aether_portal_lighters` (the Archmage Spell Book, not used up) by a player who has `astralsorcery:attune_player`, while Source Jars within 8 blocks hold 40,000 Source, which flows into the portal. The pack turns the Aether's water lighting off in its config.
-- **Undergarden:** the Undergarden's own frame, lit by right-clicking it with an item from `mintmachine_magic:undergarden_portal_lighters` (a Tear of the Goddess, used up) by a player who has `undergarden:undergarden/catalyst` (the pack makes that "get a Verdant Catalyst", made by an Enchanted rite), while Mana Pools within 8 blocks hold 1,000,000 mana, which is taken. The Catalyst and Crumbling Catalyst no longer light it.
+- **Undergarden:** the Undergarden's own frame, lit by right-clicking it with an item from `mintmachine_magic:undergarden_portal_lighters` (the pack's Verdant Catalyst, kept unless `use_up_lighter` is on) by a player who has `undergarden:undergarden/catalyst` (the pack makes that "get a Verdant Catalyst", made by an Enchanted rite), while Mana Pools within 8 blocks hold 1,000,000 mana, which is taken. The Catalyst and Crumbling Catalyst no longer light it.
 - Short of anything, nothing is used up and the player is told what's missing. Nobody (outside creative) goes into either dimension by any portal without that portal's advancement.
+
+(1.3.1) The Undergarden portal is lit with the Verdant Catalyst, which is kept. Portal messages go to chat, where they wrap onto a few lines, instead of one long line across the action bar.
 
 **Settings:** `config/mintmachine_magic/forge_essences.json`, `config/mintmachine_magic/twilight_portal.json`, `config/mintmachine_magic/aether_portal.json`, `config/mintmachine_magic/undergarden_portal.json`
 

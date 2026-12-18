@@ -20,8 +20,8 @@ public final class GateRules {
     public record AetherSettings(int sourceCost, int jarRadius, String advancement, String hint) {}
 
     /**
-     * The Undergarden portal: lit with an item from {@code mintmachine_magic:undergarden_portal_lighters} (the Tear of
-     * the Goddess, used up if {@code useUpLighter}) by a player who has {@code advancement}; takes {@code manaCost}
+     * The Undergarden portal: lit with an item from {@code mintmachine_magic:undergarden_portal_lighters} (the pack's
+     * Verdant Catalyst, used up only if {@code useUpLighter}) by a player who has {@code advancement}; takes {@code manaCost}
      * mana from Mana Pools within {@code poolRadius} blocks.
      */
     public record UndergardenSettings(long manaCost, int poolRadius, boolean useUpLighter, String advancement,
@@ -29,7 +29,7 @@ public final class GateRules {
 
     public static final AetherSettings AETHER_DEFAULTS = new AetherSettings(40_000, 8,
             "astralsorcery:attune_player", "attune to a constellation at the Attunement Altar");
-    public static final UndergardenSettings UNDERGARDEN_DEFAULTS = new UndergardenSettings(1_000_000, 8, true,
+    public static final UndergardenSettings UNDERGARDEN_DEFAULTS = new UndergardenSettings(1_000_000, 8, false,
             "undergarden:undergarden/catalyst", "get a Verdant Catalyst from its rite");
 
     /** Reads the Aether settings; a missing or wrongly typed value keeps its default and is named in {@code problems}. */

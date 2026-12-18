@@ -205,9 +205,10 @@ public final class TwilightPortal {
         return out;
     }
 
+    /** In chat, where long lines wrap, rather than one line across the action bar. */
     private static void tell(@Nullable Player player, String text) {
         if (player != null) {
-            player.displayClientMessage(Component.literal(text).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            player.displayClientMessage(Component.literal(text).withStyle(ChatFormatting.LIGHT_PURPLE), false);
         }
     }
 }
