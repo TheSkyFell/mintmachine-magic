@@ -37,6 +37,65 @@ dependencies {
     compileOnly project(':stubs')
 }
 
+// Game tests of Dreadful and Delightful Dirt in a real server, with Witchery for the pack's two rituals:
+//   ./gradlew runGameTestServer -PgameTestMods=<folder of jars> -PpackRituals=<folder of the pack's ritual JSONs>
+// gameTestMods: Witchery and what it needs (Kotlin for Forge, Curios, Modonomicon, Lithostitched), copied to
+// run/gametest/mods. packRituals: the pack's kubejs/data/mintmachine/recipe/witchery files, loaded as they are, plus a
+// copy of each that needs no altar power and one stick more (so it, not the real one, is picked when the stick is
+// there), because a game test can't build a powered altar. Never part of the mod's jar.
+if (project.hasProperty('gameTestMods')) {
+    sourceSets {
+        gametest {
+            compileClasspath += sourceSets.main.output
+            runtimeClasspath += sourceSets.main.output
+            resources.srcDir layout.buildDirectory.dir('gametest-data')
+        }
+    }
+    neoForge {
+        mods {
+            "${project.mod_id}" {
+                sourceSet(sourceSets.gametest)
+            }
+        }
+        runs {
+            gameTestServer {
+                type = 'gameTestServer'
+                sourceSet = sourceSets.gametest
+                gameDirectory = file('run/gametest')
+                systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            }
+        }
+        addModdingDependenciesTo(sourceSets.gametest)
+    }
+    tasks.register('copyGameTestMods', Copy) {
+        from fileTree(dir: project.property('gameTestMods'), include: '*.jar')
+        into 'run/gametest/mods'
+        doFirst { delete fileTree(dir: 'run/gametest/mods', include: '*.jar') }
+    }
+    tasks.register('gameTestRituals') {
+        var src = file(project.findProperty('packRituals') ?: 'missing')
+        var out = layout.buildDirectory.dir('gametest-data/data/mintmachine/recipe').get().asFile
+        inputs.dir(src)
+        outputs.dir(out)
+        doLast {
+            delete out
+            fileTree(dir: src, include: '*.json').each { f ->
+                var real = new File(out, "witchery/${f.name}")
+                real.parentFile.mkdirs()
+                real.text = f.text
+                var rite = new groovy.json.JsonSlurper().parse(f)
+                rite.altar_power = 0
+                rite.ritual_events.find { it.type == 'witchery:consume_items' }.items << [item: [item: 'minecraft:stick']]
+                var test = new File(out, "witchery_test/${f.name}")
+                test.parentFile.mkdirs()
+                test.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(rite))
+            }
+        }
+    }
+    tasks.named('processGametestResources') { dependsOn 'gameTestRituals' }
+    tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn 'copyGameTestMods', 'gameTestRituals' }
+}
+
 // Fills ${...} in src/main/templates (neoforge.mods.toml)
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
     var replaceProperties = [

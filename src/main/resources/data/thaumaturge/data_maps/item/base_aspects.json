@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": {
+    "mintmachine_magic:dreadful_dirt": [
+      {"aspect": "thaumaturge:terra", "amount": 5},
+      {"aspect": "thaumaturge:exanimis", "amount": 2},
+      {"aspect": "thaumaturge:tenebrae", "amount": 1},
+      {"aspect": "thaumaturge:praecantatio", "amount": 1}
+    ],
+    "mintmachine_magic:delightful_dirt": [
+      {"aspect": "thaumaturge:terra", "amount": 5},
+      {"aspect": "thaumaturge:victus", "amount": 2},
+      {"aspect": "thaumaturge:bestia", "amount": 1},
+      {"aspect": "thaumaturge:praecantatio", "amount": 1}
+    ]
+  }
+}

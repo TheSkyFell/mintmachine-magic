@@ -2,6 +2,7 @@ package com.mintmachine.magic;
 
 import org.slf4j.Logger;
 
+import com.mintmachine.magic.dirt.SpawningDirt;
 import com.mintmachine.magic.gates.PortalGates;
 import com.mintmachine.magic.twilight.TwilightHooks;
 import com.mojang.logging.LogUtils;
@@ -27,6 +28,8 @@ import net.neoforged.neoforge.common.NeoForge;
  * attunement) and the Undergarden portal (the Verdant Catalyst, mana from nearby pools), and
  * nobody walks into either dimension without that portal's advancement (config/mintmachine_magic/aether_portal.json,
  * undergarden_portal.json).</li>
+ * <li>{@link SpawningDirt}: Dreadful Dirt and Delightful Dirt, which spawn the biome's monsters or animals on top
+ * (config/mintmachine_magic/spawning_dirt.json); the pack makes them with Witchery rituals.</li>
  * </ul>
  * Pieces other packs could use live in their own mods (Botania &amp; Ars Nouveau Balance, Thaumaturge OPAC Compat).
  */
@@ -39,6 +42,7 @@ public final class MagicBalance {
         modBus.addListener(ForgeEssences::onModifyDefaultComponents);
         NeoForge.EVENT_BUS.addListener(ForgeTooltips::onTooltip);
         PortalGates.register();
+        SpawningDirt.register(modBus);
         modBus.addListener(FMLCommonSetupEvent.class, e -> {
             String gates = PortalGates.summary();
             if (!gates.isEmpty()) {

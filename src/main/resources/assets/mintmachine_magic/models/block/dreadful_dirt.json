@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mintmachine_magic:block/dreadful_dirt_top",
+    "side": "mintmachine_magic:block/dreadful_dirt",
+    "bottom": "mintmachine_magic:block/dreadful_dirt"
+  }
+}
