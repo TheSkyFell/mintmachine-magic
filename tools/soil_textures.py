@@ -1,4 +1,5 @@
-"""Draws the 16x16 textures of Hexed and Charmed Soil (original pixel art for Create: Mint & Machine).
+"""Draws the 16x16 textures of Hexed and Charmed Soil and the two Blackout Glasses (original pixel art for
+Create: Mint & Machine).
 
     python3 tools/soil_textures.py src/main/resources/assets/mintmachine_magic/textures/block
 
@@ -120,6 +121,81 @@ def charmed_top():
     return px
 
 
+# Blackout Glass: a connected texture for Fusion's "pieced" layout (80x16, five 16x16 tiles), so touching blocks of
+# the same glass make one window framed in lead. Tile 0: no neighbours (frame all round); 1: every neighbour (clear);
+# 2: above and below (frame left and right); 3: left and right (frame top and bottom); 4: all four sides but no
+# diagonals (just the frame's inside corners). Fusion builds every other case from the tiles' quarters, so a frame edge
+# must look the same in every tile that has it. Cutout: every pixel is fully clear or fully solid.
+CLEAR = (0, 0, 0, 0)
+LEAD = hexc('#3b3f46')
+LEAD_LIT = hexc('#5d626b')
+LEAD_DARK = hexc('#282b31')
+GLINT = hexc('#e4f3f7')
+GLINT_DIM = hexc('#b9d4dc')
+OBSIDIAN = [hexc(c) for c in ('#120c1b', '#1e1430', '#2c1d45', '#46306c')]
+
+
+def frame_colour(reinforced, side, depth, i):
+    """The frame pixel on one side ('top', 'left', 'bottom', 'right'), depth 0 (outer) or 1, i along the edge."""
+    if reinforced:  # obsidian, flecked by position so every tile's copy of an edge matches
+        if depth == 0:
+            return OBSIDIAN[1] if (i * 7 + {'top': 1, 'left': 2, 'bottom': 3, 'right': 4}[side]) % 5 == 0 else OBSIDIAN[0]
+        return OBSIDIAN[3] if (i * 5 + {'top': 3, 'left': 1, 'bottom': 4, 'right': 2}[side]) % 6 == 0 else OBSIDIAN[2]
+    if depth == 1:
+        return LEAD
+    return LEAD_LIT if side in ('top', 'left') else LEAD_DARK
+
+
+def glass_tile(reinforced, top, left, bottom, right, corners):
+    """One 16x16 tile; top/left/bottom/right: draw that frame edge; corners: draw the inside corner squares."""
+    px = [[CLEAR] * N for _ in range(N)]
+    x0, y0 = 3, 3  # a short diagonal glint in the top left of every block
+    px[y0][x0 + 1] = GLINT
+    px[y0 + 1][x0] = GLINT
+    px[y0 + 2][x0] = GLINT_DIM
+    for i in range(N):
+        for d in (0, 1):
+            if top:
+                px[d][i] = frame_colour(reinforced, 'top', d, i)
+            if bottom:
+                px[N - 1 - d][i] = frame_colour(reinforced, 'bottom', d, i)
+    for i in range(N):
+        for d in (0, 1):
+            if left and not ((top and i <= d) or (bottom and i >= N - 1 - d)):
+                px[i][d] = frame_colour(reinforced, 'left', d, i)
+            if right and not ((top and i <= d) or (bottom and i >= N - 1 - d)):
+                px[i][N - 1 - d] = frame_colour(reinforced, 'right', d, i)
+    if corners:  # where two framed neighbours meet round a missing diagonal one
+        inner = OBSIDIAN[2] if reinforced else LEAD
+        outer = OBSIDIAN[0] if reinforced else LEAD_DARK
+        for cx, cy in ((0, 0), (N - 2, 0), (0, N - 2), (N - 2, N - 2)):
+            for dx in (0, 1):
+                for dy in (0, 1):
+                    px[cy + dy][cx + dx] = inner
+            px[cy + (0 if cy == 0 else 1)][cx + (0 if cx == 0 else 1)] = outer
+    return px
+
+
+def blackout_glass(reinforced=False):
+    """The 80x16 pieced sheet, as rows of pixels."""
+    tiles = [glass_tile(reinforced, True, True, True, True, False),
+             glass_tile(reinforced, False, False, False, False, False),
+             glass_tile(reinforced, False, True, False, True, False),
+             glass_tile(reinforced, True, False, True, False, False),
+             glass_tile(reinforced, False, False, False, False, True)]
+    return [sum((t[y] for t in tiles), []) for y in range(N)]
+
+
+def save_sheet(px, path, layout):
+    img = Image.new('RGBA', (len(px[0]), len(px)))
+    for y, row in enumerate(px):
+        for x, c in enumerate(row):
+            img.putpixel((x, y), c)
+    img.save(path)
+    Path(str(path) + '.mcmeta').write_text('{\n  "fusion": {\n    "type": "connecting",\n    "layout": "%s"\n  }\n}\n'
+                                           % layout)
+
+
 def main(out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -128,6 +204,8 @@ def main(out):
     save(charmed_side(), out / 'charmed_soil.png')
     save(charmed_top(), out / 'charmed_soil_top.png')
     save(charmed_bottom(), out / 'charmed_soil_bottom.png')
+    save_sheet(blackout_glass(), out / 'blackout_glass.png', 'pieced')
+    save_sheet(blackout_glass(reinforced=True), out / 'reinforced_blackout_glass.png', 'pieced')
 
 
 if __name__ == '__main__':

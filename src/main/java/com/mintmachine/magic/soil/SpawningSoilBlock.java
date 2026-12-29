@@ -173,5 +173,6 @@ public class SpawningSoilBlock extends Block {
         String key = getDescriptionId() + ".tooltip";
         lines.add(Component.translatable(key + ".1").withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable(key + ".2").withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable(key + ".3").withStyle(ChatFormatting.GRAY));
     }
 }

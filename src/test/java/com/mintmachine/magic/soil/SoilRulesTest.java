@@ -32,6 +32,16 @@ class SoilRulesTest {
         assertEquals(8, S.charmedCap());
         assertEquals(10, S.hexedStoppedLight());
         assertTrue(S.hexedBurns());
+        assertTrue(S.stopTeleports());
+    }
+
+    @Test
+    void onlyMobsOnTheSoilArePinned() {
+        assertTrue(SoilRules.pinned(S, true, true));
+        assertFalse(SoilRules.pinned(S, true, false));
+        assertFalse(SoilRules.pinned(S, false, true));
+        SoilRules.Settings free = new SoilRules.Settings(1.0, 32, 8, 8, 8, 10, true, false);
+        assertFalse(SoilRules.pinned(free, true, true));
     }
 
     @Test
@@ -82,10 +92,10 @@ class SoilRulesTest {
 
     @Test
     void spawnChanceSkipsSomeTicks() {
-        SoilRules.Settings half = new SoilRules.Settings(0.5, 32, 8, 8, 8, 10, true);
+        SoilRules.Settings half = new SoilRules.Settings(0.5, 32, 8, 8, 8, 10, true, true);
         assertEquals(Outcome.SPAWNED, SoilRules.check(Kind.HEXED, half, new Facts(true, false, true, 0, 0, 0.49)));
         assertEquals(Outcome.UNLUCKY, SoilRules.check(Kind.HEXED, half, new Facts(true, false, true, 0, 0, 0.5)));
-        SoilRules.Settings never = new SoilRules.Settings(0.0, 32, 8, 8, 8, 10, true);
+        SoilRules.Settings never = new SoilRules.Settings(0.0, 32, 8, 8, 8, 10, true, true);
         assertEquals(Outcome.UNLUCKY, SoilRules.check(Kind.CHARMED, never, ok()));
     }
 
@@ -95,7 +105,7 @@ class SoilRulesTest {
         assertFalse(SoilRules.burns(Kind.HEXED, S, false, true));
         assertFalse(SoilRules.burns(Kind.HEXED, S, true, false));
         assertFalse(SoilRules.burns(Kind.CHARMED, S, true, true));
-        SoilRules.Settings fireproof = new SoilRules.Settings(1.0, 32, 8, 8, 8, 10, false);
+        SoilRules.Settings fireproof = new SoilRules.Settings(1.0, 32, 8, 8, 8, 10, false, true);
         assertFalse(SoilRules.burns(Kind.HEXED, fireproof, true, true));
     }
 

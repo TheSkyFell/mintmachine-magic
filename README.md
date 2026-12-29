@@ -19,7 +19,15 @@ The pack's own magic choices: Hephaestus Forge values and tooltips for other sch
 - Only mobs that walk on the ground and fit on the spot; never those in the entity tag `mintmachine_magic:spawning_soil_never` (this jar puts `#c:bosses` and the Warden in it). The mob's own light and ground rules are skipped.
 - Hexed Soil stops at light 10 or brighter, does nothing on Peaceful, and turns back into plain dirt when a random tick finds it under the open sky by day. Charmed Soil works in any light.
 - Nothing spawns while the `doMobSpawning` game rule is off. Other mods can still refuse a spawn (NeoForge's spawn position and finalize events).
+- (1.5.0) Mobs standing on either soil can't teleport: endermen and shulkers stay put, and so does a mob eating chorus fruit (NeoForge's teleport events; players aren't affected).
 - Their tooltips state the default numbers. Thaumaturge aspects for both are in this jar's data.
+
+(1.5.0) **Blackout Glass** and **Reinforced Blackout Glass**, to watch a soil farm without lighting it.
+
+- Both have connected textures (Fusion's pieced layout): touching blocks of the same glass make one window with a single frame round it. They need Fusion on the client.
+- Both are clear to see through but let no light past, block light or sky light (like vanilla Tinted Glass), so Hexed Soil under them stays dark and never sees the sky. They drop themselves.
+- Blackout Glass: 8 Glass around a lead ingot (`#c:ingots/lead`) makes 8; the recipe only loads when that tag has an item.
+- Reinforced Blackout Glass: 4 Blackout Glass around Create's Powdered Obsidian makes 4 (only with Create). Obsidian's blast resistance, in the `wither_immune` and `dragon_immune` tags, and NeoForge's `canEntityDestroy` refuses every entity but a player. Mined with a pickaxe.
 
 **Settings:** `config/mintmachine_magic/forge_essences.json`, `config/mintmachine_magic/twilight_portal.json`, `config/mintmachine_magic/aether_portal.json`, `config/mintmachine_magic/undergarden_portal.json`, `config/mintmachine_magic/spawning_soil.json`
 

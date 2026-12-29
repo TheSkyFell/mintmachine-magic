@@ -1,17 +1,19 @@
 package com.mintmachine.magic.gametest;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 import com.mintmachine.magic.MagicBalance;
-import com.mintmachine.magic.soil.SoilRules;
 import com.mintmachine.magic.soil.SoilRules.Outcome;
+import com.mintmachine.magic.soil.SoilRules;
 import com.mintmachine.magic.soil.SpawningSoil;
 import com.mintmachine.magic.soil.SpawningSoilBlock;
 import com.mojang.authlib.GameProfile;
 
 import io.netty.channel.embedded.EmbeddedChannel;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.BeforeBatch;
@@ -27,7 +29,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -35,11 +39,14 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
@@ -453,5 +460,162 @@ public final class SoilGameTests {
             helper.assertTrue(centre.is(block("witchery:golden_ritual_chalk")), "the Golden Chalk is gone");
             helper.succeed();
         });
+    }
+
+    // ---- teleporting and the Blackout Glasses (owner, 12-29)
+
+    private static boolean teleport(EnderMan enderman) {
+        try {
+            Method m = EnderMan.class.getDeclaredMethod("teleport");
+            m.setAccessible(true);
+            return (boolean) m.invoke(enderman);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @GameTest(template = "platform", batch = "night", timeoutTicks = 60)
+    public static void endermenOnTheSoilCantTeleport(GameTestHelper helper) {
+        BlockPos other = new BlockPos(12, 2, 12);
+        helper.setBlock(SOIL, hexed());
+        helper.setBlock(other.below(), charmed());
+        EnderMan onHexed = helper.spawnWithNoFreeWill(EntityType.ENDERMAN, SOIL.above());
+        EnderMan onCharmed = helper.spawnWithNoFreeWill(EntityType.ENDERMAN, other);
+        EnderMan onStone = helper.spawnWithNoFreeWill(EntityType.ENDERMAN, new BlockPos(2, 2, 2));
+        ServerPlayer player = player(helper, new BlockPos(7, 4, 2));
+        helper.runAfterDelay(5, () -> {
+            Vec3 hexedAt = onHexed.position();
+            Vec3 charmedAt = onCharmed.position();
+            boolean hexedMoved = false;
+            boolean charmedMoved = false;
+            boolean stoneMoved = false;
+            for (int i = 0; i < 32; i++) {
+                hexedMoved |= teleport(onHexed);
+                charmedMoved |= teleport(onCharmed);
+                stoneMoved |= !stoneMoved && teleport(onStone);
+            }
+            boolean eventCancelled = EventHooks.onEnderTeleport(onHexed, hexedAt.x + 5, hexedAt.y, hexedAt.z).isCanceled();
+            BlockPos under = helper.absolutePos(SOIL);
+            player.teleportTo(helper.getLevel(), under.getX() + 0.5, under.getY() + 1, under.getZ() + 0.5, 0, 0);
+            boolean playerPinned = SpawningSoil.pinned(player);
+            double drift = onHexed.position().distanceTo(hexedAt) + onCharmed.position().distanceTo(charmedAt);
+            onHexed.discard();
+            onCharmed.discard();
+            onStone.discard();
+            leave(helper, player);
+            helper.assertTrue(!hexedMoved && !charmedMoved && drift < 0.01,
+                    "an enderman on the soil teleported (drift " + drift + ")");
+            helper.assertTrue(eventCancelled, "the teleport event on the soil wasn't cancelled");
+            helper.assertTrue(stoneMoved, "an enderman on stone never teleported in 32 tries");
+            helper.assertTrue(!playerPinned, "a player on the soil counts as pinned");
+            helper.succeed();
+        });
+    }
+
+    /** A stone room around the soil with a roof of {@code roof}, under the noon sky. */
+    private static void roofedRoom(GameTestHelper helper, Block roof) {
+        for (int x = 4; x <= 10; x++) {
+            for (int z = 4; z <= 10; z++) {
+                for (int y = 2; y <= 6; y++) {
+                    boolean wall = x == 4 || x == 10 || z == 4 || z == 10;
+                    helper.setBlock(new BlockPos(x, y, z), y == 6 ? roof : wall ? Blocks.STONE : Blocks.AIR);
+                }
+            }
+        }
+    }
+
+    @GameTest(template = "platform", batch = "day", timeoutTicks = 60)
+    public static void blackoutGlassKeepsTheLightOut(GameTestHelper helper) {
+        roofedRoom(helper, SpawningSoil.BLACKOUT_GLASS.get());
+        helper.setBlock(new BlockPos(4, 3, 7), SpawningSoil.BLACKOUT_GLASS.get()); // a window...
+        helper.setBlock(new BlockPos(3, 3, 7), Blocks.GLOWSTONE); // ...with glowstone right outside it
+        helper.setBlock(SOIL, hexed());
+        helper.runAfterDelay(10, () -> {
+            ServerLevel level = helper.getLevel();
+            BlockPos pos = helper.absolutePos(SOIL);
+            int atSoil = level.getMaxLocalRawBrightness(pos.above());
+            int byWindow = level.getMaxLocalRawBrightness(helper.absolutePos(new BlockPos(5, 3, 7)));
+            boolean seesSky = level.canSeeSky(pos.above());
+            level.getBlockState(pos).randomTick(level, pos, level.random);
+            helper.assertTrue(level.isDay(), "should be noon");
+            helper.assertTrue(atSoil < 10, "light at the soil under Blackout Glass " + atSoil);
+            helper.assertTrue(byWindow < 10, "light inside the window next to glowstone " + byWindow);
+            helper.assertTrue(!seesSky, "the soil sees the sky through Blackout Glass");
+            helper.assertBlockPresent(hexed(), SOIL);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "platform", batch = "day", timeoutTicks = 60)
+    public static void plainGlassLetsTheSunBurnIt(GameTestHelper helper) {
+        roofedRoom(helper, Blocks.GLASS);
+        helper.setBlock(SOIL, hexed());
+        helper.runAfterDelay(10, () -> {
+            ServerLevel level = helper.getLevel();
+            BlockPos pos = helper.absolutePos(SOIL);
+            level.getBlockState(pos).randomTick(level, pos, level.random);
+            helper.assertBlockPresent(Blocks.DIRT, SOIL);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "platform", batch = "day", timeoutTicks = 60)
+    public static void reinforcedGlassSurvivesBlastsAndMobs(GameTestHelper helper) {
+        BlockPos reinforced = new BlockPos(6, 2, 7);
+        BlockPos plain = new BlockPos(8, 2, 7);
+        helper.setBlock(reinforced, SpawningSoil.REINFORCED_BLACKOUT_GLASS.get());
+        helper.setBlock(plain, SpawningSoil.BLACKOUT_GLASS.get());
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(reinforced);
+        BlockState state = level.getBlockState(at);
+        WitherBoss wither = EntityType.WITHER.create(level);
+        Zombie zombie = EntityType.ZOMBIE.create(level);
+        ServerPlayer player = player(helper, new BlockPos(1, 2, 1));
+        boolean witherMay = state.canEntityDestroy(level, at, wither);
+        boolean zombieMay = state.canEntityDestroy(level, at, zombie);
+        boolean playerMay = state.canEntityDestroy(level, at, player);
+        boolean witherTag = WitherBoss.canDestroy(state);
+        Vec3 blast = Vec3.atCenterOf(helper.absolutePos(new BlockPos(7, 2, 7)));
+        level.explode(null, blast.x, blast.y, blast.z, 6.0F, Level.ExplosionInteraction.TNT);
+        leave(helper, player);
+        if (wither != null) {
+            wither.discard();
+        }
+        if (zombie != null) {
+            zombie.discard();
+        }
+        helper.assertTrue(!witherMay && !zombieMay, "a mob may break Reinforced Blackout Glass");
+        helper.assertTrue(playerMay, "a player may not break Reinforced Blackout Glass");
+        helper.assertTrue(!witherTag, "Reinforced Blackout Glass isn't wither-immune");
+        helper.assertBlockPresent(SpawningSoil.REINFORCED_BLACKOUT_GLASS.get(), reinforced);
+        helper.assertBlockNotPresent(SpawningSoil.BLACKOUT_GLASS.get(), plain);
+        helper.succeed();
+    }
+
+    @GameTest(template = "platform", batch = "day")
+    public static void blocksDropThemselvesAndTheRecipesLoad(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(SOIL);
+        for (Block b : List.of(hexed(), charmed(), SpawningSoil.BLACKOUT_GLASS.get(),
+                SpawningSoil.REINFORCED_BLACKOUT_GLASS.get())) {
+            List<ItemStack> drops = Block.getDrops(b.defaultBlockState(), level, at, null);
+            helper.assertTrue(drops.size() == 1 && drops.get(0).is(b.asItem()) && drops.get(0).getCount() == 1,
+                    BuiltInRegistries.BLOCK.getKey(b) + " drops " + drops);
+        }
+        RecipeHolder<?> glass = recipe(helper, "mintmachine_magic:blackout_glass");
+        helper.assertTrue(glass != null, "no Blackout Glass recipe (the test pack gives c:ingots/lead copper)");
+        ItemStack made = glass.value().getResultItem(level.registryAccess());
+        helper.assertTrue(made.is(SpawningSoil.BLACKOUT_GLASS_ITEM.get()) && made.getCount() == 8,
+                "Blackout Glass recipe makes " + made);
+        RecipeHolder<?> reinforced = recipe(helper, "mintmachine_magic:reinforced_blackout_glass");
+        if (ModList.get().isLoaded("create")) {
+            helper.assertTrue(reinforced != null, "no Reinforced Blackout Glass recipe with Create loaded");
+            ItemStack four = reinforced.value().getResultItem(level.registryAccess());
+            helper.assertTrue(four.is(SpawningSoil.REINFORCED_BLACKOUT_GLASS_ITEM.get()) && four.getCount() == 4,
+                    "Reinforced Blackout Glass recipe makes " + four);
+        } else {
+            helper.assertTrue(reinforced == null, "the Reinforced recipe loaded without Create");
+        }
+        helper.succeed();
     }
 }

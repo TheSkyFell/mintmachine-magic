@@ -1,0 +1,12 @@
+{
+  "loader": "fusion:model",
+  "type": "connecting",
+  "parent": "minecraft:block/cube_all",
+  "render_type": "minecraft:cutout",
+  "connections": {
+    "type": "is_same_block"
+  },
+  "textures": {
+    "all": "mintmachine_magic:block/reinforced_blackout_glass"
+  }
+}

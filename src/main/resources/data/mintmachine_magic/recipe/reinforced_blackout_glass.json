@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " G ",
+    "GOG",
+    " G "
+  ],
+  "key": {
+    "G": {
+      "item": "mintmachine_magic:blackout_glass"
+    },
+    "O": {
+      "item": "create:powdered_obsidian"
+    }
+  },
+  "result": {
+    "count": 4,
+    "id": "mintmachine_magic:reinforced_blackout_glass"
+  }
+}

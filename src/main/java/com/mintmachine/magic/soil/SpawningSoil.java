@@ -18,16 +18,20 @@ import com.mintmachine.magic.soil.SoilRules.Kind;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -37,6 +41,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Hexed and Charmed Soil (owner, 12-28: "our own versions of Dreadful and Delightful dirt", made by a Witchery
  * ritual; the rituals are the pack's data files). Renamed 12-29 so nobody takes them for Mob Grinding Utils' blocks.
  * Settings in config/mintmachine_magic/spawning_soil.json, read again each time a server starts.
+ * <p>
+ * Owner, 12-29: mobs standing on either soil can't teleport ("to block endermen from getting out"), and Blackout Glass
+ * and Reinforced Blackout Glass let a farm be watched without letting light in.
  */
 public final class SpawningSoil {
     private SpawningSoil() {}
@@ -57,6 +64,17 @@ public final class SpawningSoil {
     public static final DeferredItem<BlockItem> HEXED_SOIL_ITEM = ITEMS.registerSimpleBlockItem(HEXED_SOIL);
     public static final DeferredItem<BlockItem> CHARMED_SOIL_ITEM = ITEMS.registerSimpleBlockItem(CHARMED_SOIL);
 
+    public static final DeferredBlock<BlackoutGlassBlock> BLACKOUT_GLASS = BLOCKS.register("blackout_glass",
+            () -> new BlackoutGlassBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)));
+    /** Obsidian's blast resistance; a pickaxe to mine it, harder than glass but far quicker than obsidian. */
+    public static final DeferredBlock<ReinforcedBlackoutGlassBlock> REINFORCED_BLACKOUT_GLASS = BLOCKS.register(
+            "reinforced_blackout_glass", () -> new ReinforcedBlackoutGlassBlock(BlockBehaviour.Properties
+                    .ofFullCopy(Blocks.GLASS).strength(5.0F, 1200.0F).requiresCorrectToolForDrops()
+                    .sound(SoundType.GLASS)));
+    public static final DeferredItem<BlockItem> BLACKOUT_GLASS_ITEM = ITEMS.registerSimpleBlockItem(BLACKOUT_GLASS);
+    public static final DeferredItem<BlockItem> REINFORCED_BLACKOUT_GLASS_ITEM = ITEMS
+            .registerSimpleBlockItem(REINFORCED_BLACKOUT_GLASS);
+
     private static volatile SoilRules.Settings settings;
 
     private static BlockBehaviour.Properties soil(MapColor color) {
@@ -69,12 +87,30 @@ public final class SpawningSoil {
         ITEMS.register(modBus);
         modBus.addListener(BuildCreativeModeTabContentsEvent.class, SpawningSoil::onCreativeTab);
         NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> settings = null);
+        NeoForge.EVENT_BUS.addListener(EntityTeleportEvent.EnderEntity.class, SpawningSoil::onTeleport);
+        NeoForge.EVENT_BUS.addListener(EntityTeleportEvent.ChorusFruit.class, SpawningSoil::onTeleport);
+    }
+
+    /** Endermen and shulkers teleporting (and anything eating chorus fruit) stay put while a mob stands on a soil. */
+    static void onTeleport(EntityTeleportEvent event) {
+        if (pinned(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** True if this entity is a mob standing on Hexed or Charmed Soil (and the setting is on). */
+    public static boolean pinned(Entity entity) {
+        return entity != null && !entity.level().isClientSide() && SoilRules.pinned(settings(), entity instanceof Mob,
+                entity.getBlockStateOn().getBlock() instanceof SpawningSoilBlock);
     }
 
     static void onCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(HEXED_SOIL_ITEM);
             event.accept(CHARMED_SOIL_ITEM);
+        } else if (event.getTabKey() == CreativeModeTabs.COLORED_BLOCKS) {
+            event.accept(BLACKOUT_GLASS_ITEM);
+            event.accept(REINFORCED_BLACKOUT_GLASS_ITEM);
         }
     }
 
@@ -106,7 +142,8 @@ public final class SpawningSoil {
                     + "animals, on random ticks (spawn_chance of them), while a player is within player_range blocks "
                     + "(0: always) and fewer than hexed_cap / charmed_cap such mobs are within nearby_radius. "
                     + "Hexed Soil stops at hexed_stopped_by_light or brighter, and turns to dirt under the "
-                    + "daytime sky if hexed_burns_in_daylight. Mobs in the entity tag "
+                    + "daytime sky if hexed_burns_in_daylight. Mobs standing on either soil can't teleport if "
+                    + "mobs_on_soil_cant_teleport. Mobs in the entity tag "
                     + "mintmachine_magic:spawning_soil_never never spawn. Read when a server starts.");
             SoilRules.toJson(SoilRules.DEFAULTS).entrySet().forEach(e -> o.add(e.getKey(), e.getValue()));
             Files.createDirectories(path.getParent());

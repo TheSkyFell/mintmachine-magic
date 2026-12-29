@@ -31,19 +31,25 @@ public final class SoilRules {
      * @param charmedCap        Charmed Soil stops while this many animals are near
      * @param hexedStoppedLight light (block or sky, at the spawn spot) at or above which Hexed Soil stops
      * @param hexedBurns        Hexed Soil turns to dirt when a random tick finds it under the daytime sky
+     * @param stopTeleports     mobs standing on either soil can't teleport (endermen, shulkers, chorus fruit)
      */
     public record Settings(double spawnChance, int playerRange, int nearbyRadius, int hexedCap, int charmedCap,
-            int hexedStoppedLight, boolean hexedBurns) {
+            int hexedStoppedLight, boolean hexedBurns, boolean stopTeleports) {
         public int cap(Kind kind) {
             return kind == Kind.HEXED ? hexedCap : charmedCap;
         }
     }
 
-    public static final Settings DEFAULTS = new Settings(1.0, 32, 8, 8, 8, 10, true);
+    public static final Settings DEFAULTS = new Settings(1.0, 32, 8, 8, 8, 10, true, true);
 
     /** What one random tick finds around the block. */
     public record Facts(boolean spawningOn, boolean peaceful, boolean playerNear, int light, int nearby,
             double roll) {}
+
+    /** True if a mob standing on either soil is kept from teleporting (players never are). */
+    public static boolean pinned(Settings s, boolean isMob, boolean onSoil) {
+        return s.stopTeleports() && isMob && onSoil;
+    }
 
     /** True if Hexed Soil under the open sky by day turns to dirt. Charmed Soil never does. */
     public static boolean burns(Kind kind, Settings s, boolean isDay, boolean seesSky) {
@@ -90,7 +96,8 @@ public final class SoilRules {
                 whole(o, "hexed_cap", d.hexedCap(), 0, 256, problems),
                 whole(o, "charmed_cap", d.charmedCap(), 0, 256, problems),
                 whole(o, "hexed_stopped_by_light", d.hexedStoppedLight(), 0, 16, problems),
-                bool(o, "hexed_burns_in_daylight", d.hexedBurns(), problems));
+                bool(o, "hexed_burns_in_daylight", d.hexedBurns(), problems),
+                bool(o, "mobs_on_soil_cant_teleport", d.stopTeleports(), problems));
     }
 
     public static JsonObject toJson(Settings s) {
@@ -102,6 +109,7 @@ public final class SoilRules {
         o.addProperty("charmed_cap", s.charmedCap());
         o.addProperty("hexed_stopped_by_light", s.hexedStoppedLight());
         o.addProperty("hexed_burns_in_daylight", s.hexedBurns());
+        o.addProperty("mobs_on_soil_cant_teleport", s.stopTeleports());
         return o;
     }
 
