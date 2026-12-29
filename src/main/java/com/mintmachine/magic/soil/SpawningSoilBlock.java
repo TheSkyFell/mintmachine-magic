@@ -1,11 +1,11 @@
-package com.mintmachine.magic.dirt;
+package com.mintmachine.magic.soil;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import com.mintmachine.magic.dirt.DirtRules.Kind;
-import com.mintmachine.magic.dirt.DirtRules.Outcome;
+import com.mintmachine.magic.soil.SoilRules.Kind;
+import com.mintmachine.magic.soil.SoilRules.Outcome;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -40,17 +40,17 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 
 /**
- * Dreadful Dirt (this biome's monsters) and Delightful Dirt (its animals). On each random tick the block tries to spawn
+ * Hexed Soil (this biome's monsters) and Charmed Soil (its animals). On each random tick the block tries to spawn
  * one mob on top: a player has to be near, fewer than the cap of that kind of mob may be around, the mob has to be one
- * that walks on the ground, fits on the spot and isn't in {@code mintmachine_magic:spawning_dirt_never} (bosses).
- * The mob's own light and ground rules are skipped, as for Mob Grinding Utils' blocks: Dreadful Dirt works up to light
- * 9 (settings), Delightful Dirt in any light. Dreadful Dirt under the open sky by day burns back to plain dirt.
- * Nothing spawns while the {@code doMobSpawning} game rule is off, and Dreadful Dirt does nothing on Peaceful.
+ * that walks on the ground, fits on the spot and isn't in {@code mintmachine_magic:spawning_soil_never} (bosses).
+ * The mob's own light and ground rules are skipped, as for Mob Grinding Utils' blocks: Hexed Soil works up to light
+ * 9 (settings), Charmed Soil in any light. Hexed Soil under the open sky by day burns back to plain dirt.
+ * Nothing spawns while the {@code doMobSpawning} game rule is off, and Hexed Soil does nothing on Peaceful.
  */
-public class SpawningDirtBlock extends Block {
+public class SpawningSoilBlock extends Block {
     private final Kind kind;
 
-    public SpawningDirtBlock(Kind kind, Properties properties) {
+    public SpawningSoilBlock(Kind kind, Properties properties) {
         super(properties);
         this.kind = kind;
     }
@@ -60,13 +60,13 @@ public class SpawningDirtBlock extends Block {
     }
 
     public MobCategory category() {
-        return kind == Kind.DREADFUL ? MobCategory.MONSTER : MobCategory.CREATURE;
+        return kind == Kind.HEXED ? MobCategory.MONSTER : MobCategory.CREATURE;
     }
 
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        DirtRules.Settings s = SpawningDirt.settings();
-        if (DirtRules.burns(kind, s, level.isDay(), level.canSeeSky(pos.above()))) {
+        SoilRules.Settings s = SpawningSoil.settings();
+        if (SoilRules.burns(kind, s, level.isDay(), level.canSeeSky(pos.above()))) {
             burn(level, pos);
             return;
         }
@@ -84,7 +84,7 @@ public class SpawningDirtBlock extends Block {
     }
 
     /** One try at spawning a mob on top; says why nothing came if nothing did. */
-    public Outcome trySpawn(ServerLevel level, BlockPos pos, RandomSource random, DirtRules.Settings s) {
+    public Outcome trySpawn(ServerLevel level, BlockPos pos, RandomSource random, SoilRules.Settings s) {
         BlockPos spot = pos.above();
         double cx = pos.getX() + 0.5;
         double cy = pos.getY() + 1.0;
@@ -95,9 +95,9 @@ public class SpawningDirtBlock extends Block {
         int light = level.getMaxLocalRawBrightness(spot);
         int nearby = level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(s.nearbyRadius()),
                 m -> m.isAlive() && m.getType().getCategory() == category).size();
-        DirtRules.Facts facts = new DirtRules.Facts(spawningOn, level.getDifficulty() == Difficulty.PEACEFUL,
+        SoilRules.Facts facts = new SoilRules.Facts(spawningOn, level.getDifficulty() == Difficulty.PEACEFUL,
                 playerNear, light, nearby, random.nextDouble());
-        Outcome outcome = DirtRules.check(kind, s, facts);
+        Outcome outcome = SoilRules.check(kind, s, facts);
         if (outcome != Outcome.SPAWNED) {
             return outcome;
         }
@@ -138,14 +138,14 @@ public class SpawningDirtBlock extends Block {
             mob.discard();
             return Outcome.CANCELLED;
         }
-        ParticleOptions puff = kind == Kind.DREADFUL ? ParticleTypes.SMOKE : ParticleTypes.HAPPY_VILLAGER;
+        ParticleOptions puff = kind == Kind.HEXED ? ParticleTypes.SMOKE : ParticleTypes.HAPPY_VILLAGER;
         level.sendParticles(puff, cx, cy + 0.2, cz, 6, 0.3, 0.3, 0.3, 0.02);
         return Outcome.SPAWNED;
     }
 
-    /** A mob that walks on the ground, isn't kept off the dirt by the pack, and has room on top. */
+    /** A mob that walks on the ground, isn't kept off the soil by the pack, and has room on top. */
     public static boolean fits(ServerLevel level, BlockPos spot, EntityType<?> type) {
-        if (type.is(SpawningDirt.NEVER) || !type.canSummon()
+        if (type.is(SpawningSoil.NEVER) || !type.canSummon()
                 || SpawnPlacements.getPlacementType(type) != SpawnPlacementTypes.ON_GROUND
                 || !SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, spot, type)) {
             return false;
@@ -155,12 +155,12 @@ public class SpawningDirtBlock extends Block {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (random.nextInt(kind == Kind.DREADFUL ? 12 : 20) != 0 || !level.getBlockState(pos.above()).isAir()) {
+        if (random.nextInt(kind == Kind.HEXED ? 12 : 20) != 0 || !level.getBlockState(pos.above()).isAir()) {
             return;
         }
         double x = pos.getX() + random.nextDouble();
         double z = pos.getZ() + random.nextDouble();
-        if (kind == Kind.DREADFUL) {
+        if (kind == Kind.HEXED) {
             level.addParticle(ParticleTypes.SMOKE, x, pos.getY() + 1.02, z, 0.0, 0.02, 0.0);
         } else {
             level.addParticle(ParticleTypes.HAPPY_VILLAGER, x, pos.getY() + 1.1, z, 0.0, 0.0, 0.0);

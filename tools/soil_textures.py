@@ -1,6 +1,6 @@
-"""Draws the 16x16 textures of Dreadful and Delightful Dirt (original pixel art for Create: Mint & Machine).
+"""Draws the 16x16 textures of Hexed and Charmed Soil (original pixel art for Create: Mint & Machine).
 
-    python3 tools/dirt_textures.py src/main/resources/assets/mintmachine_magic/textures/block
+    python3 tools/soil_textures.py src/main/resources/assets/mintmachine_magic/textures/block
 
 Deterministic: the same seeds give the same pixels.
 """
@@ -47,7 +47,7 @@ def save(px, path):
     img.save(path)
 
 
-# Dreadful Dirt: ashen violet soil, bone flecks, smouldering cracks on top
+# Hexed Soil: ashen violet soil, bone flecks, smouldering cracks on top
 D = [hexc(c) for c in ('#231b27', '#2e2433', '#3a2e40', '#46384c', '#544559')]
 BONE = hexc('#cfc6b4')
 BONE_SHADE = hexc('#9e9585')
@@ -56,7 +56,7 @@ EMBER_HOT = hexc('#e8823f')
 ASH = hexc('#6d6672')
 
 
-def dreadful_side():
+def hexed_side():
     px, rnd = soil(4101, D[:4], (2, 4, 4, 2), [(D[0], 5, 4), (D[3], 4, 3)])
     for x, y in ((3, 4), (11, 9), (6, 13)):
         px[y][x] = BONE
@@ -66,7 +66,7 @@ def dreadful_side():
     return px
 
 
-def dreadful_top():
+def hexed_top():
     px, rnd = soil(4102, D, (2, 4, 4, 3, 1), [(D[0], 6, 5), (ASH, 5, 3)])
     crack = [(2, 3), (3, 4), (4, 4), (5, 5), (6, 6), (6, 7), (7, 8), (8, 8), (9, 9), (10, 9), (11, 10),
              (12, 11), (8, 7), (9, 6), (10, 5), (11, 5), (12, 4), (4, 11), (5, 12), (6, 12), (7, 13)]
@@ -78,7 +78,7 @@ def dreadful_top():
     return px
 
 
-# Delightful Dirt: warm loam with pebbles, moss and roots along the top edge, clover and flowers on top
+# Charmed Soil: warm loam with pebbles, moss and roots along the top edge, clover and flowers on top
 L = [hexc(c) for c in ('#4a2f1b', '#5b3b22', '#6e4a2b', '#845a34')]
 PEBBLE = hexc('#a9845a')
 G = [hexc(c) for c in ('#3f7428', '#55923a', '#74b44a', '#96cf62')]
@@ -86,15 +86,15 @@ PINK = hexc('#ea8fbb')
 YELLOW = hexc('#f3d24c')
 
 
-def delightful_bottom():
+def charmed_bottom():
     px, rnd = soil(4201, L, (2, 4, 4, 2), [(L[0], 4, 4), (L[3], 4, 3)])
     for x, y in ((4, 3), (12, 7), (7, 12), (14, 13)):
         px[y][x] = PEBBLE
     return px
 
 
-def delightful_side():
-    px = delightful_bottom()
+def charmed_side():
+    px = charmed_bottom()
     rnd = random.Random(4202)
     depth = [rnd.choice((1, 2, 2, 3)) for _ in range(N)]
     for x in range(N):
@@ -108,7 +108,7 @@ def delightful_side():
     return px
 
 
-def delightful_top():
+def charmed_top():
     px, rnd = soil(4203, L, (1, 3, 4, 3), [(L[3], 5, 3)])
     for cx, cy in ((3, 3), (11, 2), (6, 9), (13, 11), (2, 13)):
         for dx, dy, c in ((0, 0, G[3]), (1, 0, G[2]), (0, 1, G[2]), (-1, 0, G[1]), (0, -1, G[1])):
@@ -123,11 +123,11 @@ def delightful_top():
 def main(out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    save(dreadful_side(), out / 'dreadful_dirt.png')
-    save(dreadful_top(), out / 'dreadful_dirt_top.png')
-    save(delightful_side(), out / 'delightful_dirt.png')
-    save(delightful_top(), out / 'delightful_dirt_top.png')
-    save(delightful_bottom(), out / 'delightful_dirt_bottom.png')
+    save(hexed_side(), out / 'hexed_soil.png')
+    save(hexed_top(), out / 'hexed_soil_top.png')
+    save(charmed_side(), out / 'charmed_soil.png')
+    save(charmed_top(), out / 'charmed_soil_top.png')
+    save(charmed_bottom(), out / 'charmed_soil_bottom.png')
 
 
 if __name__ == '__main__':

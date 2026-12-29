@@ -1,4 +1,4 @@
-package com.mintmachine.magic.dirt;
+package com.mintmachine.magic.soil;
 
 import java.util.List;
 
@@ -6,16 +6,16 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 /**
- * The plain-Java parts of Dreadful and Delightful Dirt (tested without the game), after Mob Grinding Utils' blocks of
- * the same names: each spawns this biome's mobs on top, Dreadful its monsters and Delightful its animals, while a player
- * is near and until enough of them stand around it. Dreadful Dirt stops in bright light and burns back to plain dirt
- * under the daytime sky.
+ * The plain-Java parts of Hexed and Charmed Soil (tested without the game), modelled on Mob Grinding Utils' Dreadful
+ * and Delightful Dirt but named apart from them: each spawns this biome's mobs on top, Hexed its monsters and Charmed
+ * its animals, while a player is near and until enough of them stand around it. Hexed Soil stops in bright light and
+ * burns back to plain dirt under the daytime sky.
  */
-public final class DirtRules {
-    private DirtRules() {}
+public final class SoilRules {
+    private SoilRules() {}
 
     public enum Kind {
-        DREADFUL, DELIGHTFUL
+        HEXED, CHARMED
     }
 
     /** Why a try didn't spawn anything (or {@link #SPAWNED}). */
@@ -24,18 +24,18 @@ public final class DirtRules {
     }
 
     /**
-     * @param spawnChance          chance that a random tick tries to spawn (0 to 1)
-     * @param playerRange          a player has to be within this many blocks (0: no player needed)
-     * @param nearbyRadius         mobs of the dirt's kind within this many blocks count toward its cap
-     * @param dreadfulCap          Dreadful Dirt stops while this many monsters are near
-     * @param delightfulCap        Delightful Dirt stops while this many animals are near
-     * @param dreadfulStoppedLight light (block or sky, at the spawn spot) at or above which Dreadful Dirt stops
-     * @param dreadfulBurns        Dreadful Dirt turns to dirt when a random tick finds it under the daytime sky
+     * @param spawnChance       chance that a random tick tries to spawn (0 to 1)
+     * @param playerRange       a player has to be within this many blocks (0: no player needed)
+     * @param nearbyRadius      mobs of the soil's kind within this many blocks count toward its cap
+     * @param hexedCap          Hexed Soil stops while this many monsters are near
+     * @param charmedCap        Charmed Soil stops while this many animals are near
+     * @param hexedStoppedLight light (block or sky, at the spawn spot) at or above which Hexed Soil stops
+     * @param hexedBurns        Hexed Soil turns to dirt when a random tick finds it under the daytime sky
      */
-    public record Settings(double spawnChance, int playerRange, int nearbyRadius, int dreadfulCap, int delightfulCap,
-            int dreadfulStoppedLight, boolean dreadfulBurns) {
+    public record Settings(double spawnChance, int playerRange, int nearbyRadius, int hexedCap, int charmedCap,
+            int hexedStoppedLight, boolean hexedBurns) {
         public int cap(Kind kind) {
-            return kind == Kind.DREADFUL ? dreadfulCap : delightfulCap;
+            return kind == Kind.HEXED ? hexedCap : charmedCap;
         }
     }
 
@@ -45,9 +45,9 @@ public final class DirtRules {
     public record Facts(boolean spawningOn, boolean peaceful, boolean playerNear, int light, int nearby,
             double roll) {}
 
-    /** True if Dreadful Dirt under the open sky by day turns to dirt. Delightful Dirt never does. */
+    /** True if Hexed Soil under the open sky by day turns to dirt. Charmed Soil never does. */
     public static boolean burns(Kind kind, Settings s, boolean isDay, boolean seesSky) {
-        return kind == Kind.DREADFUL && s.dreadfulBurns() && isDay && seesSky;
+        return kind == Kind.HEXED && s.hexedBurns() && isDay && seesSky;
     }
 
     /**
@@ -58,7 +58,7 @@ public final class DirtRules {
         if (!f.spawningOn()) {
             return Outcome.OFF;
         }
-        if (kind == Kind.DREADFUL && f.peaceful()) {
+        if (kind == Kind.HEXED && f.peaceful()) {
             return Outcome.PEACEFUL;
         }
         if (f.roll() >= s.spawnChance()) {
@@ -67,7 +67,7 @@ public final class DirtRules {
         if (!f.playerNear()) {
             return Outcome.NO_PLAYER;
         }
-        if (kind == Kind.DREADFUL && f.light() >= s.dreadfulStoppedLight()) {
+        if (kind == Kind.HEXED && f.light() >= s.hexedStoppedLight()) {
             return Outcome.TOO_BRIGHT;
         }
         if (f.nearby() >= s.cap(kind)) {
@@ -87,10 +87,10 @@ public final class DirtRules {
         return new Settings(chance,
                 whole(o, "player_range", d.playerRange(), 0, 256, problems),
                 whole(o, "nearby_radius", d.nearbyRadius(), 1, 64, problems),
-                whole(o, "dreadful_cap", d.dreadfulCap(), 0, 256, problems),
-                whole(o, "delightful_cap", d.delightfulCap(), 0, 256, problems),
-                whole(o, "dreadful_stopped_by_light", d.dreadfulStoppedLight(), 0, 16, problems),
-                bool(o, "dreadful_burns_in_daylight", d.dreadfulBurns(), problems));
+                whole(o, "hexed_cap", d.hexedCap(), 0, 256, problems),
+                whole(o, "charmed_cap", d.charmedCap(), 0, 256, problems),
+                whole(o, "hexed_stopped_by_light", d.hexedStoppedLight(), 0, 16, problems),
+                bool(o, "hexed_burns_in_daylight", d.hexedBurns(), problems));
     }
 
     public static JsonObject toJson(Settings s) {
@@ -98,10 +98,10 @@ public final class DirtRules {
         o.addProperty("spawn_chance", s.spawnChance());
         o.addProperty("player_range", s.playerRange());
         o.addProperty("nearby_radius", s.nearbyRadius());
-        o.addProperty("dreadful_cap", s.dreadfulCap());
-        o.addProperty("delightful_cap", s.delightfulCap());
-        o.addProperty("dreadful_stopped_by_light", s.dreadfulStoppedLight());
-        o.addProperty("dreadful_burns_in_daylight", s.dreadfulBurns());
+        o.addProperty("hexed_cap", s.hexedCap());
+        o.addProperty("charmed_cap", s.charmedCap());
+        o.addProperty("hexed_stopped_by_light", s.hexedStoppedLight());
+        o.addProperty("hexed_burns_in_daylight", s.hexedBurns());
         return o;
     }
 

@@ -1,8 +1,8 @@
 {
-  "block.mintmachine_magic.dreadful_dirt": "Dreadful Dirt",
-  "block.mintmachine_magic.dreadful_dirt.tooltip.1": "Spawns this biome's monsters on top while a player is near.",
-  "block.mintmachine_magic.dreadful_dirt.tooltip.2": "Light of 10 or more stops it; the daytime sky burns it back to dirt.",
-  "block.mintmachine_magic.delightful_dirt": "Delightful Dirt",
-  "block.mintmachine_magic.delightful_dirt.tooltip.1": "Spawns this biome's animals on top while a player is near.",
-  "block.mintmachine_magic.delightful_dirt.tooltip.2": "Works in any light, and stops while enough animals are around."
+  "block.mintmachine_magic.hexed_soil": "Hexed Soil",
+  "block.mintmachine_magic.hexed_soil.tooltip.1": "Spawns this biome's monsters on top while a player is near.",
+  "block.mintmachine_magic.hexed_soil.tooltip.2": "Light of 10 or more stops it; the daytime sky burns it back to dirt.",
+  "block.mintmachine_magic.charmed_soil": "Charmed Soil",
+  "block.mintmachine_magic.charmed_soil.tooltip.1": "Spawns this biome's animals on top while a player is near.",
+  "block.mintmachine_magic.charmed_soil.tooltip.2": "Works in any light, and stops while enough animals are around."
 }

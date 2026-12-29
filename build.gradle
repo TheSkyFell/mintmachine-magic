@@ -37,7 +37,7 @@ dependencies {
     compileOnly project(':stubs')
 }
 
-// Game tests of Dreadful and Delightful Dirt in a real server, with Witchery for the pack's two rituals:
+// Game tests of Hexed and Charmed Soil in a real server, with Witchery for the pack's two rituals:
 //   ./gradlew runGameTestServer -PgameTestMods=<folder of jars> -PpackRituals=<folder of the pack's ritual JSONs>
 // gameTestMods: Witchery and what it needs (Kotlin for Forge, Curios, Modonomicon, Lithostitched), copied to
 // run/gametest/mods. packRituals: the pack's kubejs/data/mintmachine/recipe/witchery files, loaded as they are, plus a

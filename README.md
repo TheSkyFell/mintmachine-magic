@@ -12,16 +12,16 @@ The pack's own magic choices: Hephaestus Forge values and tooltips for other sch
 
 (1.3.1) The Undergarden portal is lit with the Verdant Catalyst, which is kept. Portal messages go to chat, where they wrap onto a few lines, instead of one long line across the action bar.
 
-(1.4.0) **Dreadful Dirt** and **Delightful Dirt**, the pack's own take on Mob Grinding Utils' blocks of the same names. The pack makes 9 of each with a Witchery ritual (data files in the modpack, not in this jar).
+(1.4.0) **Hexed Soil** and **Charmed Soil**, spawning blocks modelled on Mob Grinding Utils' Dreadful and Delightful Dirt, named apart so nobody takes them for that mod. The pack makes 9 of each with a Witchery ritual (data files in the modpack, not in this jar).
 
-- On each random tick (about once a minute per block at the default tick speed) the block tries to spawn one mob on top: Dreadful Dirt one of this biome's monsters, Delightful Dirt one of its animals, picked by the biome's spawn weights.
+- On each random tick (about once a minute per block at the default tick speed) the block tries to spawn one mob on top: Hexed Soil one of this biome's monsters, Charmed Soil one of its animals, picked by the biome's spawn weights.
 - Only while a player is within 32 blocks, and while fewer than 8 mobs of that kind are within 8 blocks.
-- Only mobs that walk on the ground and fit on the spot; never those in the entity tag `mintmachine_magic:spawning_dirt_never` (this jar puts `#c:bosses` and the Warden in it). The mob's own light and ground rules are skipped.
-- Dreadful Dirt stops at light 10 or brighter, does nothing on Peaceful, and turns back into plain dirt when a random tick finds it under the open sky by day. Delightful Dirt works in any light.
+- Only mobs that walk on the ground and fit on the spot; never those in the entity tag `mintmachine_magic:spawning_soil_never` (this jar puts `#c:bosses` and the Warden in it). The mob's own light and ground rules are skipped.
+- Hexed Soil stops at light 10 or brighter, does nothing on Peaceful, and turns back into plain dirt when a random tick finds it under the open sky by day. Charmed Soil works in any light.
 - Nothing spawns while the `doMobSpawning` game rule is off. Other mods can still refuse a spawn (NeoForge's spawn position and finalize events).
 - Their tooltips state the default numbers. Thaumaturge aspects for both are in this jar's data.
 
-**Settings:** `config/mintmachine_magic/forge_essences.json`, `config/mintmachine_magic/twilight_portal.json`, `config/mintmachine_magic/aether_portal.json`, `config/mintmachine_magic/undergarden_portal.json`, `config/mintmachine_magic/spawning_dirt.json`
+**Settings:** `config/mintmachine_magic/forge_essences.json`, `config/mintmachine_magic/twilight_portal.json`, `config/mintmachine_magic/aether_portal.json`, `config/mintmachine_magic/undergarden_portal.json`, `config/mintmachine_magic/spawning_soil.json`
 
 ## Reporting a problem
 
@@ -37,13 +37,13 @@ The jar lands in `build/libs/`. GitHub Actions builds every push; the latest jar
 
 The plain-Java rules have unit tests (`./gradlew test`, also run by `build`).
 
-Dreadful and Delightful Dirt, and the pack's two rituals for them, have game tests in a real server with Witchery (not run by CI or `build`):
+Hexed and Charmed Soil, and the pack's two rituals for them, have game tests in a real server with Witchery (not run by CI or `build`):
 
 ```
 ./gradlew runGameTestServer -PgameTestMods=<folder with Witchery, Kotlin for Forge, Curios, Modonomicon and Lithostitched> -PpackRituals=<the pack's kubejs/data/mintmachine/recipe/witchery folder>
 ```
 
-The textures are drawn by `tools/dirt_textures.py`; the test platform by `tools/platform_nbt.py`.
+The textures are drawn by `tools/soil_textures.py`; the test platform by `tools/platform_nbt.py`.
 
 Other mods' classes come from `stubs/`: compile-only stand-ins whose signatures are copied from the exact versions in the modpack. They are never packaged, and CI fails if a stub class ends up in the jar. If a mod this depends on changes its API, update the matching stub.
 

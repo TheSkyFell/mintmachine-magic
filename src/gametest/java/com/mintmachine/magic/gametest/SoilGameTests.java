@@ -5,10 +5,10 @@ import java.util.List;
 import java.util.UUID;
 
 import com.mintmachine.magic.MagicBalance;
-import com.mintmachine.magic.dirt.DirtRules;
-import com.mintmachine.magic.dirt.DirtRules.Outcome;
-import com.mintmachine.magic.dirt.SpawningDirt;
-import com.mintmachine.magic.dirt.SpawningDirtBlock;
+import com.mintmachine.magic.soil.SoilRules;
+import com.mintmachine.magic.soil.SoilRules.Outcome;
+import com.mintmachine.magic.soil.SpawningSoil;
+import com.mintmachine.magic.soil.SpawningSoilBlock;
 import com.mojang.authlib.GameProfile;
 
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -45,19 +45,19 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
 /**
- * Dreadful and Delightful Dirt in a real server (plains biome), and the pack's two Witchery rituals that make them.
+ * Hexed and Charmed Soil in a real server (plains biome), and the pack's two Witchery rituals that make them.
  * Batches: "night" (a new moon night), "day" (noon) and "alone" (no players at all).
  */
 @GameTestHolder(MagicBalance.MOD_ID)
 @PrefixGameTestTemplate(false)
-public final class DirtGameTests {
-    private DirtGameTests() {}
+public final class SoilGameTests {
+    private SoilGameTests() {}
 
     /**
-     * The dirt sits in the middle of the 15x15 platform, on its stone floor. A test's coordinates start at its structure
+     * The soil sits in the middle of the 15x15 platform, on its stone floor. A test's coordinates start at its structure
      * block, one below the structure, so the floor is y 1 and the space above it starts at y 2.
      */
-    private static final BlockPos DIRT = new BlockPos(7, 2, 7);
+    private static final BlockPos SOIL = new BlockPos(7, 2, 7);
 
     @BeforeBatch(batch = "night")
     public static void newMoonNight(ServerLevel level) {
@@ -78,12 +78,12 @@ public final class DirtGameTests {
 
     // ---- helpers
 
-    private static SpawningDirtBlock dreadful() {
-        return SpawningDirt.DREADFUL_DIRT.get();
+    private static SpawningSoilBlock hexed() {
+        return SpawningSoil.HEXED_SOIL.get();
     }
 
-    private static SpawningDirtBlock delightful() {
-        return SpawningDirt.DELIGHTFUL_DIRT.get();
+    private static SpawningSoilBlock charmed() {
+        return SpawningSoil.CHARMED_SOIL.get();
     }
 
     private static Block block(String id) {
@@ -98,7 +98,7 @@ public final class DirtGameTests {
     private static ServerPlayer player(GameTestHelper helper, BlockPos relative) {
         ServerLevel level = helper.getLevel();
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(
-                new GameProfile(UUID.randomUUID(), "mmm-dirt-test"), false);
+                new GameProfile(UUID.randomUUID(), "mmm-soil-test"), false);
         ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(),
                 cookie.clientInformation()) {
             @Override
@@ -125,7 +125,7 @@ public final class DirtGameTests {
         helper.getLevel().getServer().getPlayerList().remove(player);
     }
 
-    /** A closed stone room around the dirt: 5x5 inside, 4 high, so even an Enderman or a Spider fits. */
+    /** A closed stone room around the soil: 5x5 inside, 4 high, so even an Enderman or a Spider fits. */
     private static void darkRoom(GameTestHelper helper) {
         for (int x = 4; x <= 10; x++) {
             for (int z = 4; z <= 10; z++) {
@@ -138,20 +138,20 @@ public final class DirtGameTests {
     }
 
     /** One try with the doMobSpawning rule on (a game test server keeps it off, so nothing spawns by itself). */
-    private static Outcome trySpawn(GameTestHelper helper, SpawningDirtBlock block) {
+    private static Outcome trySpawn(GameTestHelper helper, SpawningSoilBlock block) {
         ServerLevel level = helper.getLevel();
         GameRules.BooleanValue rule = level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING);
         boolean was = rule.get();
         rule.set(true, level.getServer());
         try {
-            return block.trySpawn(level, helper.absolutePos(DIRT), level.random, DirtRules.DEFAULTS);
+            return block.trySpawn(level, helper.absolutePos(SOIL), level.random, SoilRules.DEFAULTS);
         } finally {
             rule.set(was, level.getServer());
         }
     }
 
     /** Tries until something spawns (picks are random; a few may not fit), at most 20 times. */
-    private static Outcome spawnSomething(GameTestHelper helper, SpawningDirtBlock block) {
+    private static Outcome spawnSomething(GameTestHelper helper, SpawningSoilBlock block) {
         Outcome last = Outcome.UNLUCKY;
         for (int i = 0; i < 20 && last != Outcome.SPAWNED; i++) {
             last = trySpawn(helper, block);
@@ -163,7 +163,7 @@ public final class DirtGameTests {
     }
 
     private static List<Mob> mobsOnTop(GameTestHelper helper, MobCategory category) {
-        BlockPos top = helper.absolutePos(DIRT.above());
+        BlockPos top = helper.absolutePos(SOIL.above());
         return helper.getLevel().getEntitiesOfClass(Mob.class, new AABB(top).inflate(2.0, 1.0, 2.0),
                 m -> m.getType().getCategory() == category);
     }
@@ -173,37 +173,37 @@ public final class DirtGameTests {
                 .expandTowards(15, 10, 15)).forEach(Mob::discard);
     }
 
-    // ---- the dirts
+    // ---- the soils
 
     @GameTest(template = "platform", batch = "night", timeoutTicks = 100)
-    public static void dreadfulSpawnsAMonsterInTheDark(GameTestHelper helper) {
+    public static void hexedSpawnsAMonsterInTheDark(GameTestHelper helper) {
         darkRoom(helper);
-        helper.setBlock(DIRT, dreadful());
+        helper.setBlock(SOIL, hexed());
         ServerPlayer player = player(helper, new BlockPos(1, 2, 1));
         helper.runAfterDelay(10, () -> {
-            int light = helper.getLevel().getMaxLocalRawBrightness(helper.absolutePos(DIRT.above()));
+            int light = helper.getLevel().getMaxLocalRawBrightness(helper.absolutePos(SOIL.above()));
             helper.assertTrue(light < 10, "the room should be dark, light " + light);
-            Outcome o = spawnSomething(helper, dreadful());
+            Outcome o = spawnSomething(helper, hexed());
             List<Mob> mobs = mobsOnTop(helper, MobCategory.MONSTER);
             String names = mobs.stream().map(m -> EntityType.getKey(m.getType()).toString()).toList().toString();
             clearMobs(helper);
             leave(helper, player);
             helper.assertTrue(o == Outcome.SPAWNED, "expected a spawn, got " + o);
-            helper.assertTrue(!mobs.isEmpty(), "no monster on the dirt");
-            MagicBalance.LOG.info("[dirt test] Dreadful Dirt in the dark spawned {}", names);
+            helper.assertTrue(!mobs.isEmpty(), "no monster on the soil");
+            MagicBalance.LOG.info("[soil test] Hexed Soil in the dark spawned {}", names);
             helper.succeed();
         });
     }
 
     @GameTest(template = "platform", batch = "night", timeoutTicks = 100)
-    public static void brightLightStopsDreadful(GameTestHelper helper) {
+    public static void brightLightStopsHexed(GameTestHelper helper) {
         darkRoom(helper);
-        helper.setBlock(DIRT, dreadful());
+        helper.setBlock(SOIL, hexed());
         helper.setBlock(new BlockPos(5, 2, 7), Blocks.GLOWSTONE);
         ServerPlayer player = player(helper, new BlockPos(1, 2, 1));
         helper.runAfterDelay(10, () -> {
-            int light = helper.getLevel().getMaxLocalRawBrightness(helper.absolutePos(DIRT.above()));
-            Outcome o = trySpawn(helper, dreadful());
+            int light = helper.getLevel().getMaxLocalRawBrightness(helper.absolutePos(SOIL.above()));
+            Outcome o = trySpawn(helper, hexed());
             clearMobs(helper);
             leave(helper, player);
             helper.assertTrue(light >= 10, "the glowstone should light the spot, light " + light);
@@ -213,19 +213,19 @@ public final class DirtGameTests {
     }
 
     @GameTest(template = "platform", batch = "night", timeoutTicks = 100)
-    public static void aCrowdStopsDreadful(GameTestHelper helper) {
+    public static void aCrowdStopsHexed(GameTestHelper helper) {
         darkRoom(helper);
-        helper.setBlock(DIRT, dreadful());
-        for (int i = 0; i < DirtRules.DEFAULTS.dreadfulCap(); i++) {
+        helper.setBlock(SOIL, hexed());
+        for (int i = 0; i < SoilRules.DEFAULTS.hexedCap(); i++) {
             Zombie z = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(5 + i % 4, 2, i < 4 ? 5 : 9));
             z.setPersistenceRequired();
         }
         ServerPlayer player = player(helper, new BlockPos(1, 2, 1));
         helper.runAfterDelay(10, () -> {
-            Outcome crowded = trySpawn(helper, dreadful());
+            Outcome crowded = trySpawn(helper, hexed());
             helper.getLevel().getEntitiesOfClass(Zombie.class, new AABB(helper.absolutePos(BlockPos.ZERO))
                     .expandTowards(15, 10, 15)).stream().findFirst().ifPresent(Zombie::discard);
-            Outcome roomForOne = spawnSomething(helper, dreadful());
+            Outcome roomForOne = spawnSomething(helper, hexed());
             clearMobs(helper);
             leave(helper, player);
             helper.assertTrue(crowded == Outcome.CROWDED, "expected CROWDED with 8 zombies, got " + crowded);
@@ -237,76 +237,76 @@ public final class DirtGameTests {
     @GameTest(template = "platform", batch = "night")
     public static void theMobSpawningRuleOffStopsIt(GameTestHelper helper) {
         darkRoom(helper);
-        helper.setBlock(DIRT, dreadful());
+        helper.setBlock(SOIL, hexed());
         ServerLevel level = helper.getLevel();
         helper.assertTrue(!level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING),
                 "a game test server keeps doMobSpawning off");
-        Outcome o = dreadful().trySpawn(level, helper.absolutePos(DIRT), level.random, DirtRules.DEFAULTS);
+        Outcome o = hexed().trySpawn(level, helper.absolutePos(SOIL), level.random, SoilRules.DEFAULTS);
         helper.assertTrue(o == Outcome.OFF, "expected OFF, got " + o);
         helper.succeed();
     }
 
     @GameTest(template = "platform", batch = "night")
     public static void bossesAreNeverPicked(GameTestHelper helper) {
-        helper.assertTrue(EntityType.WITHER.is(SpawningDirt.NEVER), "the Wither should be in spawning_dirt_never");
-        helper.assertTrue(EntityType.ENDER_DRAGON.is(SpawningDirt.NEVER), "the dragon should be in it");
-        helper.assertTrue(EntityType.WARDEN.is(SpawningDirt.NEVER), "the Warden should be in it");
-        helper.assertTrue(!EntityType.ZOMBIE.is(SpawningDirt.NEVER), "zombies should not be in it");
-        BlockPos top = helper.absolutePos(DIRT.above());
-        helper.setBlock(DIRT, dreadful());
-        helper.assertTrue(!SpawningDirtBlock.fits(helper.getLevel(), top, EntityType.WITHER), "a Wither fits");
-        helper.assertTrue(SpawningDirtBlock.fits(helper.getLevel(), top, EntityType.ZOMBIE), "a zombie doesn't fit");
-        helper.assertTrue(!SpawningDirtBlock.fits(helper.getLevel(), top, EntityType.DROWNED),
+        helper.assertTrue(EntityType.WITHER.is(SpawningSoil.NEVER), "the Wither should be in spawning_soil_never");
+        helper.assertTrue(EntityType.ENDER_DRAGON.is(SpawningSoil.NEVER), "the dragon should be in it");
+        helper.assertTrue(EntityType.WARDEN.is(SpawningSoil.NEVER), "the Warden should be in it");
+        helper.assertTrue(!EntityType.ZOMBIE.is(SpawningSoil.NEVER), "zombies should not be in it");
+        BlockPos top = helper.absolutePos(SOIL.above());
+        helper.setBlock(SOIL, hexed());
+        helper.assertTrue(!SpawningSoilBlock.fits(helper.getLevel(), top, EntityType.WITHER), "a Wither fits");
+        helper.assertTrue(SpawningSoilBlock.fits(helper.getLevel(), top, EntityType.ZOMBIE), "a zombie doesn't fit");
+        helper.assertTrue(!SpawningSoilBlock.fits(helper.getLevel(), top, EntityType.DROWNED),
                 "a Drowned (spawns in water) fits");
         helper.succeed();
     }
 
     @GameTest(template = "platform", batch = "day", timeoutTicks = 100)
-    public static void delightfulSpawnsAnAnimalInDaylight(GameTestHelper helper) {
-        helper.setBlock(DIRT, delightful());
+    public static void charmedSpawnsAnAnimalInDaylight(GameTestHelper helper) {
+        helper.setBlock(SOIL, charmed());
         ServerPlayer player = player(helper, new BlockPos(1, 2, 1));
         helper.runAfterDelay(5, () -> {
-            int light = helper.getLevel().getMaxLocalRawBrightness(helper.absolutePos(DIRT.above()));
-            Outcome o = spawnSomething(helper, delightful());
+            int light = helper.getLevel().getMaxLocalRawBrightness(helper.absolutePos(SOIL.above()));
+            Outcome o = spawnSomething(helper, charmed());
             List<Mob> mobs = mobsOnTop(helper, MobCategory.CREATURE);
             String names = mobs.stream().map(m -> EntityType.getKey(m.getType()).toString()).toList().toString();
             clearMobs(helper);
             leave(helper, player);
             helper.assertTrue(light >= 10, "noon should be bright, light " + light);
             helper.assertTrue(o == Outcome.SPAWNED, "expected a spawn, got " + o);
-            helper.assertTrue(!mobs.isEmpty(), "no animal on the dirt");
-            MagicBalance.LOG.info("[dirt test] Delightful Dirt at noon spawned {}", names);
+            helper.assertTrue(!mobs.isEmpty(), "no animal on the soil");
+            MagicBalance.LOG.info("[soil test] Charmed Soil at noon spawned {}", names);
             helper.succeed();
         });
     }
 
     @GameTest(template = "platform", batch = "day", timeoutTicks = 60)
-    public static void dreadfulBurnsUnderTheDaytimeSky(GameTestHelper helper) {
-        helper.setBlock(DIRT, dreadful());
+    public static void hexedBurnsUnderTheDaytimeSky(GameTestHelper helper) {
+        helper.setBlock(SOIL, hexed());
         helper.runAfterDelay(5, () -> {
             ServerLevel level = helper.getLevel();
-            BlockPos pos = helper.absolutePos(DIRT);
+            BlockPos pos = helper.absolutePos(SOIL);
             helper.assertTrue(level.isDay() && level.canSeeSky(pos.above()), "should be under the noon sky");
             level.getBlockState(pos).randomTick(level, pos, level.random);
-            helper.assertBlockPresent(Blocks.DIRT, DIRT);
+            helper.assertBlockPresent(Blocks.DIRT, SOIL);
             helper.succeed();
         });
     }
 
     @GameTest(template = "platform", batch = "day", timeoutTicks = 60)
-    public static void roofedDreadfulAndDelightfulDontBurnByDay(GameTestHelper helper) {
-        helper.setBlock(DIRT, dreadful());
-        helper.setBlock(DIRT.above(3), Blocks.STONE);
+    public static void roofedHexedAndCharmedDontBurnByDay(GameTestHelper helper) {
+        helper.setBlock(SOIL, hexed());
+        helper.setBlock(SOIL.above(3), Blocks.STONE);
         BlockPos other = new BlockPos(11, 2, 11);
-        helper.setBlock(other, delightful());
+        helper.setBlock(other, charmed());
         helper.runAfterDelay(5, () -> {
             ServerLevel level = helper.getLevel();
-            for (BlockPos rel : List.of(DIRT, other)) {
+            for (BlockPos rel : List.of(SOIL, other)) {
                 BlockPos pos = helper.absolutePos(rel);
                 level.getBlockState(pos).randomTick(level, pos, level.random);
             }
-            helper.assertBlockPresent(dreadful(), DIRT);
-            helper.assertBlockPresent(delightful(), other);
+            helper.assertBlockPresent(hexed(), SOIL);
+            helper.assertBlockPresent(charmed(), other);
             clearMobs(helper);
             helper.succeed();
         });
@@ -315,10 +315,10 @@ public final class DirtGameTests {
     @GameTest(template = "platform", batch = "alone", timeoutTicks = 60)
     public static void noPlayerNoSpawn(GameTestHelper helper) {
         darkRoom(helper);
-        helper.setBlock(DIRT, dreadful());
+        helper.setBlock(SOIL, hexed());
         helper.runAfterDelay(10, () -> {
             helper.assertTrue(helper.getLevel().players().isEmpty(), "no player should be in the level");
-            Outcome o = trySpawn(helper, dreadful());
+            Outcome o = trySpawn(helper, hexed());
             helper.assertTrue(o == Outcome.NO_PLAYER, "expected NO_PLAYER, got " + o);
             helper.succeed();
         });
@@ -329,13 +329,13 @@ public final class DirtGameTests {
     private static final String[] RING = {"___MMMMM___", "__M_____M__", "_M_______M_", "M_________M", "M_________M",
             "M____G____M", "M_________M", "M_________M", "_M_______M_", "__M_____M__", "___MMMMM___"};
 
-    /** The 11-wide ring of {@code chalk} around Golden Chalk on the dirt's spot. */
+    /** The 11-wide ring of {@code chalk} around Golden Chalk on the soil's spot. */
     private static void circle(GameTestHelper helper, String chalk) {
         Block ring = block(chalk);
         for (int z = 0; z < RING.length; z++) {
             for (int x = 0; x < RING[z].length(); x++) {
                 char c = RING[z].charAt(x);
-                BlockPos at = DIRT.offset(x - 5, 0, z - 5);
+                BlockPos at = SOIL.offset(x - 5, 0, z - 5);
                 if (c == 'M') {
                     helper.setBlock(at, ring);
                 } else if (c == 'G') {
@@ -355,7 +355,7 @@ public final class DirtGameTests {
 
     private static int itemsNear(GameTestHelper helper, Item item) {
         return helper.getLevel().getEntitiesOfClass(ItemEntity.class,
-                new AABB(helper.absolutePos(DIRT)).inflate(4.0, 2.0, 4.0), e -> e.getItem().is(item))
+                new AABB(helper.absolutePos(SOIL)).inflate(4.0, 2.0, 4.0), e -> e.getItem().is(item))
                 .stream().mapToInt(e -> e.getItem().getCount()).sum();
     }
 
@@ -373,7 +373,7 @@ public final class DirtGameTests {
 
     @GameTest(template = "platform", batch = "day")
     public static void thePacksRitesLoadAsWritten(GameTestHelper helper) {
-        for (String name : List.of("dreadful_dirt", "delightful_dirt")) {
+        for (String name : List.of("hexed_soil", "charmed_soil")) {
             RecipeHolder<?> real = recipe(helper, "mintmachine:witchery/" + name);
             helper.assertTrue(real != null, "the pack's ritual mintmachine:witchery/" + name + " didn't load");
             helper.assertTrue("witchery:ritual".equals(BuiltInRegistries.RECIPE_TYPE.getKey(real.value().getType())
@@ -388,20 +388,20 @@ public final class DirtGameTests {
     }
 
     @GameTest(template = "platform", batch = "night", timeoutTicks = 1200)
-    public static void theDreadfulRiteMakesNineBlocks(GameTestHelper helper) {
+    public static void theHexedRiteMakesNineBlocks(GameTestHelper helper) {
         circle(helper, "witchery:infernal_chalk");
-        drop(helper, "minecraft:dirt", 9, DIRT.offset(-2, 0, 0));
-        drop(helper, "minecraft:rotten_flesh", 1, DIRT.offset(2, 0, 0));
-        drop(helper, "minecraft:bone", 1, DIRT.offset(0, 0, 2));
-        drop(helper, "witchery:foul_fume", 1, DIRT.offset(0, 0, -2));
-        drop(helper, "minecraft:stick", 1, DIRT.offset(2, 0, 2));
-        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, DIRT.offset(-2, 0, 2));
+        drop(helper, "minecraft:dirt", 9, SOIL.offset(-2, 0, 0));
+        drop(helper, "minecraft:rotten_flesh", 1, SOIL.offset(2, 0, 0));
+        drop(helper, "minecraft:bone", 1, SOIL.offset(0, 0, 2));
+        drop(helper, "witchery:foul_fume", 1, SOIL.offset(0, 0, -2));
+        drop(helper, "minecraft:stick", 1, SOIL.offset(2, 0, 2));
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, SOIL.offset(-2, 0, 2));
         zombie.setPersistenceRequired();
-        ServerPlayer player = player(helper, DIRT.offset(0, 0, -6));
-        helper.runAfterDelay(5, () -> helper.useBlock(DIRT, player));
+        ServerPlayer player = player(helper, SOIL.offset(0, 0, -6));
+        helper.runAfterDelay(5, () -> helper.useBlock(SOIL, player));
         helper.succeedWhen(() -> {
-            int made = itemsNear(helper, SpawningDirt.DREADFUL_DIRT_ITEM.get());
-            helper.assertTrue(made == 9, "Dreadful Dirt made so far: " + made);
+            int made = itemsNear(helper, SpawningSoil.HEXED_SOIL_ITEM.get());
+            helper.assertTrue(made == 9, "Hexed Soil made so far: " + made);
             helper.assertTrue(!zombie.isAlive(), "the zombie should have been sacrificed");
             helper.assertTrue(itemsNear(helper, item("minecraft:dirt")) == 0, "the dirt should be used up");
             helper.assertTrue(itemsNear(helper, item("witchery:foul_fume")) == 0, "the Foul Fume should be used up");
@@ -410,19 +410,19 @@ public final class DirtGameTests {
     }
 
     @GameTest(template = "platform", batch = "day", timeoutTicks = 1200)
-    public static void theDelightfulRiteMakesNineBlocks(GameTestHelper helper) {
+    public static void theCharmedRiteMakesNineBlocks(GameTestHelper helper) {
         circle(helper, "witchery:otherwhere_chalk");
-        drop(helper, "minecraft:dirt", 9, DIRT.offset(-2, 0, 0));
-        drop(helper, "minecraft:short_grass", 1, DIRT.offset(2, 0, 0));
-        drop(helper, "minecraft:wheat_seeds", 1, DIRT.offset(0, 0, 2));
-        drop(helper, "minecraft:bone_meal", 1, DIRT.offset(0, 0, -2));
-        drop(helper, "witchery:mutandis", 1, DIRT.offset(-2, 0, 2));
-        drop(helper, "minecraft:stick", 1, DIRT.offset(2, 0, 2));
-        ServerPlayer player = player(helper, DIRT.offset(0, 0, -6));
-        helper.runAfterDelay(5, () -> helper.useBlock(DIRT, player));
+        drop(helper, "minecraft:dirt", 9, SOIL.offset(-2, 0, 0));
+        drop(helper, "minecraft:short_grass", 1, SOIL.offset(2, 0, 0));
+        drop(helper, "minecraft:wheat_seeds", 1, SOIL.offset(0, 0, 2));
+        drop(helper, "minecraft:bone_meal", 1, SOIL.offset(0, 0, -2));
+        drop(helper, "witchery:mutandis", 1, SOIL.offset(-2, 0, 2));
+        drop(helper, "minecraft:stick", 1, SOIL.offset(2, 0, 2));
+        ServerPlayer player = player(helper, SOIL.offset(0, 0, -6));
+        helper.runAfterDelay(5, () -> helper.useBlock(SOIL, player));
         helper.succeedWhen(() -> {
-            int made = itemsNear(helper, SpawningDirt.DELIGHTFUL_DIRT_ITEM.get());
-            helper.assertTrue(made == 9, "Delightful Dirt made so far: " + made);
+            int made = itemsNear(helper, SpawningSoil.CHARMED_SOIL_ITEM.get());
+            helper.assertTrue(made == 9, "Charmed Soil made so far: " + made);
             helper.assertTrue(itemsNear(helper, item("minecraft:dirt")) == 0, "the dirt should be used up");
             helper.assertTrue(itemsNear(helper, item("witchery:mutandis")) == 0, "the Mutandis should be used up");
             leave(helper, player);
@@ -430,22 +430,22 @@ public final class DirtGameTests {
     }
 
     @GameTest(template = "platform", batch = "day", timeoutTicks = 200)
-    public static void theDreadfulRiteRefusesDaylight(GameTestHelper helper) {
+    public static void theHexedRiteRefusesDaylight(GameTestHelper helper) {
         circle(helper, "witchery:infernal_chalk");
-        drop(helper, "minecraft:dirt", 9, DIRT.offset(-2, 0, 0));
-        drop(helper, "minecraft:rotten_flesh", 1, DIRT.offset(2, 0, 0));
-        drop(helper, "minecraft:bone", 1, DIRT.offset(0, 0, 2));
-        drop(helper, "witchery:foul_fume", 1, DIRT.offset(0, 0, -2));
-        drop(helper, "minecraft:stick", 1, DIRT.offset(2, 0, 2));
-        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, DIRT.offset(-2, 0, 2));
+        drop(helper, "minecraft:dirt", 9, SOIL.offset(-2, 0, 0));
+        drop(helper, "minecraft:rotten_flesh", 1, SOIL.offset(2, 0, 0));
+        drop(helper, "minecraft:bone", 1, SOIL.offset(0, 0, 2));
+        drop(helper, "witchery:foul_fume", 1, SOIL.offset(0, 0, -2));
+        drop(helper, "minecraft:stick", 1, SOIL.offset(2, 0, 2));
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, SOIL.offset(-2, 0, 2));
         zombie.setPersistenceRequired();
         zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET)); // no burning at noon
-        ServerPlayer player = player(helper, DIRT.offset(0, 0, -6));
-        helper.runAfterDelay(5, () -> helper.useBlock(DIRT, player));
+        ServerPlayer player = player(helper, SOIL.offset(0, 0, -6));
+        helper.runAfterDelay(5, () -> helper.useBlock(SOIL, player));
         helper.runAfterDelay(150, () -> {
-            int made = itemsNear(helper, SpawningDirt.DREADFUL_DIRT_ITEM.get());
+            int made = itemsNear(helper, SpawningSoil.HEXED_SOIL_ITEM.get());
             int dirt = itemsNear(helper, item("minecraft:dirt"));
-            BlockState centre = helper.getBlockState(DIRT);
+            BlockState centre = helper.getBlockState(SOIL);
             zombie.discard();
             leave(helper, player);
             helper.assertTrue(made == 0, "the rite ran at noon and made " + made);
