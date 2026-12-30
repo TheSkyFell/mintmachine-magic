@@ -40,13 +40,17 @@ public final class AetherGate {
     static synchronized GateRules.AetherSettings settings() {
         if (settings == null) {
             List<String> problems = new ArrayList<>();
-            settings = GateRules.aether(PortalGates.readSettings(FILE, GateRules.toJson(GateRules.AETHER_DEFAULTS),
-                    "Aether portal. Frame: the block tag aether:aether_portal_blocks. Lit by right-clicking the frame "
-                            + "with an item from mintmachine_magic:aether_portal_lighters. source_cost: Source taken "
-                            + "from Source Jars within jar_radius blocks (a full jar holds 10,000). advancement: needed "
-                            + "to light the portal and to go into the Aether by any portal; advancement_hint finishes "
-                            + "the message 'The Aether is closed to you until you ...'. 0 turns a cost off. Restart "
-                            + "after editing."), problems);
+            settings = GateRules.aether(
+                    PortalGates.readSettings(
+                            FILE,
+                            GateRules.toJson(GateRules.AETHER_DEFAULTS),
+                            "Aether portal. Frame: the block tag aether:aether_portal_blocks. Lit by right-clicking"
+                                + " the frame with an item from mintmachine_magic:aether_portal_lighters. source_cost:"
+                                + " Source taken from Source Jars within jar_radius blocks (a full jar holds 10,000)."
+                                + " advancement: needed to light the portal and to go into the Aether by any portal;"
+                                + " advancement_hint finishes the message 'The Aether is closed to you until you ...'."
+                                + " 0 turns a cost off. Restart after editing."),
+                    problems);
             PortalGates.reportProblems(FILE, problems);
         }
         return settings;

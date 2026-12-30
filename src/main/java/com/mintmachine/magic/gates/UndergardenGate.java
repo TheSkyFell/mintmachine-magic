@@ -26,11 +26,12 @@ import quek.undergarden.item.CatalystItem;
 
 /**
  * The Undergarden portal (owner, 12-16): the Undergarden's own frame ({@code undergarden:portal_frame_blocks}, stone
- * and deepslate bricks), lit by right-clicking it with an item from {@code mintmachine_magic:undergarden_portal_lighters}
- * (the pack's Verdant Catalyst, kept), by a player who has the advancement (the pack makes it "get a Verdant Catalyst",
- * which only an Enchanted rite makes), while Mana Pools within a few blocks hold enough mana, which is taken. The
- * Undergarden's Catalyst and Crumbling Catalyst no longer light it (their recipes are removed by the pack). Settings in
- * config/mintmachine_magic/undergarden_portal.json (written on first use).
+ * and deepslate bricks), lit by right-clicking it with an item from {@code
+ * mintmachine_magic:undergarden_portal_lighters} (the pack's Verdant Catalyst, kept), by a player who has the
+ * advancement (the pack makes it "get a Verdant Catalyst", which only an Enchanted rite makes), while Mana Pools within
+ * a few blocks hold enough mana, which is taken. The Undergarden's Catalyst and Crumbling Catalyst no longer light it
+ * (their recipes are removed by the pack). Settings in config/mintmachine_magic/undergarden_portal.json (written on
+ * first use).
  */
 public final class UndergardenGate {
     private UndergardenGate() {}
@@ -47,14 +48,18 @@ public final class UndergardenGate {
     static synchronized GateRules.UndergardenSettings settings() {
         if (settings == null) {
             List<String> problems = new ArrayList<>();
-            settings = GateRules.undergarden(PortalGates.readSettings(FILE,
-                    GateRules.toJson(GateRules.UNDERGARDEN_DEFAULTS),
-                    "Undergarden portal. Frame: the block tag undergarden:portal_frame_blocks. Lit by right-clicking "
-                            + "the frame with an item from mintmachine_magic:undergarden_portal_lighters (used up if "
-                            + "use_up_lighter). mana_cost: mana taken from Mana Pools within pool_radius blocks (a full "
-                            + "pool holds 1,000,000). advancement: needed to light the portal and to go into the "
-                            + "Undergarden by any portal; advancement_hint finishes the message 'The Undergarden is "
-                            + "closed to you until you ...'. 0 turns a cost off. Restart after editing."), problems);
+            settings = GateRules.undergarden(
+                    PortalGates.readSettings(
+                            FILE,
+                            GateRules.toJson(GateRules.UNDERGARDEN_DEFAULTS),
+                            "Undergarden portal. Frame: the block tag undergarden:portal_frame_blocks. Lit by"
+                                + " right-clicking the frame with an item from"
+                                + " mintmachine_magic:undergarden_portal_lighters (used up if use_up_lighter)."
+                                + " mana_cost: mana taken from Mana Pools within pool_radius blocks (a full pool holds"
+                                + " 1,000,000). advancement: needed to light the portal and to go into the Undergarden"
+                                + " by any portal; advancement_hint finishes the message 'The Undergarden is closed to"
+                                + " you until you ...'. 0 turns a cost off. Restart after editing."),
+                    problems);
             PortalGates.reportProblems(FILE, problems);
         }
         return settings;

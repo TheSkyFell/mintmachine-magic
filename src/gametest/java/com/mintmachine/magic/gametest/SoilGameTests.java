@@ -61,8 +61,8 @@ public final class SoilGameTests {
     private SoilGameTests() {}
 
     /**
-     * The soil sits in the middle of the 15x15 platform, on its stone floor. A test's coordinates start at its structure
-     * block, one below the structure, so the floor is y 1 and the space above it starts at y 2.
+     * The soil sits in the middle of the 15x15 platform, on its stone floor. A test's coordinates start at its
+     * structure block, one below the structure, so the floor is y 1 and the space above it starts at y 2.
      */
     private static final BlockPos SOIL = new BlockPos(7, 2, 7);
 
@@ -494,16 +494,19 @@ public final class SoilGameTests {
                 charmedMoved |= teleport(onCharmed);
                 stoneMoved |= !stoneMoved && teleport(onStone);
             }
-            boolean eventCancelled = EventHooks.onEnderTeleport(onHexed, hexedAt.x + 5, hexedAt.y, hexedAt.z).isCanceled();
+            boolean eventCancelled = EventHooks.onEnderTeleport(onHexed, hexedAt.x + 5, hexedAt.y, hexedAt.z)
+                    .isCanceled();
             BlockPos under = helper.absolutePos(SOIL);
             player.teleportTo(helper.getLevel(), under.getX() + 0.5, under.getY() + 1, under.getZ() + 0.5, 0, 0);
             boolean playerPinned = SpawningSoil.pinned(player);
-            double drift = onHexed.position().distanceTo(hexedAt) + onCharmed.position().distanceTo(charmedAt);
+            double drift = onHexed.position().distanceTo(hexedAt)
+                    + onCharmed.position().distanceTo(charmedAt);
             onHexed.discard();
             onCharmed.discard();
             onStone.discard();
             leave(helper, player);
-            helper.assertTrue(!hexedMoved && !charmedMoved && drift < 0.01,
+            helper.assertTrue(
+                    !hexedMoved && !charmedMoved && drift < 0.01,
                     "an enderman on the soil teleported (drift " + drift + ")");
             helper.assertTrue(eventCancelled, "the teleport event on the soil wasn't cancelled");
             helper.assertTrue(stoneMoved, "an enderman on stone never teleported in 32 tries");

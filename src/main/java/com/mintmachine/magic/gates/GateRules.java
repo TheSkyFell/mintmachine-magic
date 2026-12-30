@@ -21,8 +21,8 @@ public final class GateRules {
 
     /**
      * The Undergarden portal: lit with an item from {@code mintmachine_magic:undergarden_portal_lighters} (the pack's
-     * Verdant Catalyst, used up only if {@code useUpLighter}) by a player who has {@code advancement}; takes {@code manaCost}
-     * mana from Mana Pools within {@code poolRadius} blocks.
+     * Verdant Catalyst, used up only if {@code useUpLighter}) by a player who has {@code advancement}; takes {@code
+     * manaCost} mana from Mana Pools within {@code poolRadius} blocks.
      */
     public record UndergardenSettings(long manaCost, int poolRadius, boolean useUpLighter, String advancement,
             String hint) {}
@@ -32,7 +32,9 @@ public final class GateRules {
     public static final UndergardenSettings UNDERGARDEN_DEFAULTS = new UndergardenSettings(1_000_000, 8, false,
             "undergarden:undergarden/catalyst", "get a Verdant Catalyst from its rite");
 
-    /** Reads the Aether settings; a missing or wrongly typed value keeps its default and is named in {@code problems}. */
+    /**
+     * Reads the Aether settings; a missing or wrongly typed value keeps its default and is named in {@code problems}.
+     */
     public static AetherSettings aether(JsonObject o, List<String> problems) {
         AetherSettings d = AETHER_DEFAULTS;
         return new AetherSettings(

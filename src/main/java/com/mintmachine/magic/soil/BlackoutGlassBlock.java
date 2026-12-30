@@ -16,8 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Blackout Glass (owner, 12-29: a glass "that blocks light", named apart from Chipped's Leaded Glass): clear to see
- * through, but it lets no light past, block light or sky light, like vanilla Tinted Glass. So a farm of Hexed Soil can be
- * watched through it and stays dark, and the soil under it never sees the sky.
+ * through, but it lets no light past, block light or sky light, like vanilla Tinted Glass. So a farm of Hexed Soil can
+ * be watched through it and stays dark, and the soil under it never sees the sky.
  */
 public class BlackoutGlassBlock extends TransparentBlock {
     public static final MapCodec<BlackoutGlassBlock> CODEC = simpleCodec(BlackoutGlassBlock::new);

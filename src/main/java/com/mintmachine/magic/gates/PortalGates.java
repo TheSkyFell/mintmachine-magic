@@ -173,8 +173,11 @@ public final class PortalGates {
 
     static void reportProblems(String name, List<String> problems) {
         if (!problems.isEmpty()) {
-            MagicBalance.LOG.error("[Magic Balance] config/{}/{}: {}; those keep the pack's values", MagicBalance.MOD_ID,
-                    name, String.join(", ", problems));
+            MagicBalance.LOG.error(
+                    "[Magic Balance] config/{}/{}: {}; those keep the pack's values",
+                    MagicBalance.MOD_ID,
+                    name,
+                    String.join(", ", problems));
         }
     }
 }
