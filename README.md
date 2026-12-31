@@ -29,6 +29,12 @@ The pack's own magic choices: Hephaestus Forge values and tooltips for other sch
 - Blackout Glass: 8 Glass around a lead ingot (`#c:ingots/lead`) makes 8; the recipe only loads when that tag has an item.
 - Reinforced Blackout Glass: 4 Blackout Glass around Create's Powdered Obsidian makes 4 (only with Create). Obsidian's blast resistance, in the `wither_immune` and `dragon_immune` tags, and NeoForge's `canEntityDestroy` refuses every entity but a player. Mined with a pickaxe.
 
+(1.6.0) **Held items in Witchery's wolf and werewolf forms** (client side; only with Witchery, Just Another Witchery Remake). After ostoboru's 1.7.10 addon "Render Held Item While a Wolf"; written new for 1.21.1, none of its code used.
+
+- Wolf form carries the main-hand item in its mouth. Items in `mintmachine_magic:held_by_grip` (vanilla's sword, axe, pickaxe, shovel and hoe tags, `#c:tools/melee_weapon`, `#c:tools/mining_tool`, `#c:rods`, bones and fishing rods) are bitten at the grip, facing forward, the rest out to the wolf's left. Anything else is carried flat under the jaw, as a fox carries things. The item follows the head, sitting included.
+- Werewolf form holds the main-hand item in its main arm and the off-hand item in the other, at the end of the forearm, as a player holds them.
+- Other players in those forms show their items too. If Witchery's transformation code ever changes so this can't find the player behind a form, it logs one error and draws nothing.
+
 **Settings:** `config/mintmachine_magic/forge_essences.json`, `config/mintmachine_magic/twilight_portal.json`, `config/mintmachine_magic/aether_portal.json`, `config/mintmachine_magic/undergarden_portal.json`, `config/mintmachine_magic/spawning_soil.json`
 
 ## Reporting a problem
@@ -49,6 +55,12 @@ Hexed and Charmed Soil, and the pack's two rituals for them, have game tests in 
 
 ```
 ./gradlew runGameTestServer -PgameTestMods=<folder with Witchery, Kotlin for Forge, Curios, Modonomicon and Lithostitched> -PpackRituals=<the pack's kubejs/data/mintmachine/recipe/witchery folder>
+```
+
+Screenshots of the wolf and werewolf forms holding items, from a few angles, come from a client run (needs a display; `xvfb-run` works), into `run/formshots/screenshots`:
+
+```
+xvfb-run ./gradlew runFormShots -PgameTestMods=<the same folder> -PpackRituals=<the same folder>
 ```
 
 The textures are drawn by `tools/soil_textures.py`; the test platform by `tools/platform_nbt.py`.

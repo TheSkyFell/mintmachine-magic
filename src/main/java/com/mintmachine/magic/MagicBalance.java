@@ -5,12 +5,14 @@ import org.slf4j.Logger;
 import com.mintmachine.magic.soil.SpawningSoil;
 import com.mintmachine.magic.gates.PortalGates;
 import com.mintmachine.magic.twilight.TwilightHooks;
+import com.mintmachine.magic.witchery.client.FormItemLayers;
 import com.mojang.logging.LogUtils;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
@@ -30,6 +32,8 @@ import net.neoforged.neoforge.common.NeoForge;
  * undergarden_portal.json).</li>
  * <li>{@link SpawningSoil}: Hexed Soil and Charmed Soil, which spawn the biome's monsters or animals on top
  * (config/mintmachine_magic/spawning_soil.json); the pack makes them with Witchery rituals.</li>
+ * <li>{@link FormItemLayers} (client): a player in Witchery's wolf form carries their item in the wolf's mouth, and
+ * in werewolf form holds their items in its hands.</li>
  * </ul>
  * Pieces other packs could use live in their own mods (Botania &amp; Ars Nouveau Balance, Thaumaturge OPAC Compat).
  */
@@ -43,6 +47,9 @@ public final class MagicBalance {
         NeoForge.EVENT_BUS.addListener(ForgeTooltips::onTooltip);
         PortalGates.register();
         SpawningSoil.register(modBus);
+        if (FMLEnvironment.dist.isClient() && ModList.get().isLoaded("witchery")) {
+            FormItemLayers.register(modBus);
+        }
         modBus.addListener(FMLCommonSetupEvent.class, e -> {
             String gates = PortalGates.summary();
             if (!gates.isEmpty()) {

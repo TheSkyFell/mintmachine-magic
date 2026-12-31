@@ -64,6 +64,15 @@ if (project.hasProperty('gameTestMods')) {
                 gameDirectory = file('run/gametest')
                 systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             }
+            // Screenshots of Witchery's wolf and werewolf forms holding items (FormShots), into
+            // run/formshots/screenshots. A client, so it needs a display: xvfb-run ./gradlew runFormShots -PgameTestMods=...
+            formShots {
+                client()
+                sourceSet = sourceSets.gametest
+                gameDirectory = file('run/formshots')
+                systemProperty 'mintmachine.formShots', 'true'
+                programArguments.addAll '--width', '1280', '--height', '720'
+            }
         }
         addModdingDependenciesTo(sourceSets.gametest)
     }
@@ -71,6 +80,11 @@ if (project.hasProperty('gameTestMods')) {
         from fileTree(dir: project.property('gameTestMods'), include: '*.jar')
         into 'run/gametest/mods'
         doFirst { delete fileTree(dir: 'run/gametest/mods', include: '*.jar') }
+    }
+    tasks.register('copyFormShotMods', Copy) {
+        from fileTree(dir: project.property('gameTestMods'), include: '*.jar')
+        into 'run/formshots/mods'
+        doFirst { delete fileTree(dir: 'run/formshots/mods', include: '*.jar') }
     }
     tasks.register('gameTestRituals') {
         var src = file(project.findProperty('packRituals') ?: 'missing')
@@ -94,6 +108,18 @@ if (project.hasProperty('gameTestMods')) {
     }
     tasks.named('processGametestResources') { dependsOn 'gameTestRituals' }
     tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn 'copyGameTestMods', 'gameTestRituals' }
+    tasks.matching { it.name == 'runFormShots' }.configureEach {
+        dependsOn 'copyFormShotMods', 'gameTestRituals'
+        doFirst {
+            delete 'run/formshots/screenshots'
+            var options = file('run/formshots/options.txt')
+            if (!options.exists()) { // no first-run screens, no pausing when the window isn't focused
+                options.parentFile.mkdirs()
+                options.text = 'onboardAccessibility:false\ntutorialStep:none\npauseOnLostFocus:false\n' +
+                        'renderDistance:4\nsimulationDistance:5\nsoundCategory_master:0.0\n'
+            }
+        }
+    }
 }
 
 // Fills ${...} in src/main/templates (neoforge.mods.toml)
