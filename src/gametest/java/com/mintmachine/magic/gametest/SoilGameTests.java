@@ -254,6 +254,18 @@ public final class SoilGameTests {
     }
 
     @GameTest(template = "platform", batch = "night")
+    public static void hexedPicksOnlyHostileMobs(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (EntityType<?> type : List.of(EntityType.ZOMBIE, EntityType.CREEPER, EntityType.ENDERMAN)) {
+            helper.assertTrue(SpawningSoilBlock.hostile(level, type), type + " should be hostile");
+        }
+        for (EntityType<?> type : List.of(EntityType.COW, EntityType.OCELOT, EntityType.ZOMBIE_HORSE)) {
+            helper.assertTrue(!SpawningSoilBlock.hostile(level, type), type + " shouldn't be hostile");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "platform", batch = "night")
     public static void bossesAreNeverPicked(GameTestHelper helper) {
         helper.assertTrue(EntityType.WITHER.is(SpawningSoil.NEVER), "the Wither should be in spawning_soil_never");
         helper.assertTrue(EntityType.ENDER_DRAGON.is(SpawningSoil.NEVER), "the dragon should be in it");

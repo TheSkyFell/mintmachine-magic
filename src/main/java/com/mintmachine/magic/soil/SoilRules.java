@@ -24,7 +24,8 @@ public final class SoilRules {
     }
 
     /**
-     * @param spawnChance       chance that a random tick tries to spawn (0 to 1)
+     * @param spawnChance       chance that a try goes ahead (0 to 1)
+     * @param tries             tries for each random tick, on average (1 to 20)
      * @param playerRange       a player has to be within this many blocks (0: no player needed)
      * @param nearbyRadius      mobs of the soil's kind within this many blocks count toward its cap
      * @param hexedCap          Hexed Soil stops while this many monsters are near
@@ -33,18 +34,26 @@ public final class SoilRules {
      * @param hexedBurns        Hexed Soil turns to dirt when a random tick finds it under the daytime sky
      * @param stopTeleports     mobs standing on either soil can't teleport (endermen, shulkers, chorus fruit)
      */
-    public record Settings(double spawnChance, int playerRange, int nearbyRadius, int hexedCap, int charmedCap,
-            int hexedStoppedLight, boolean hexedBurns, boolean stopTeleports) {
+    public record Settings(double spawnChance, double tries, int playerRange, int nearbyRadius, int hexedCap,
+            int charmedCap, int hexedStoppedLight, boolean hexedBurns, boolean stopTeleports) {
         public int cap(Kind kind) {
             return kind == Kind.HEXED ? hexedCap : charmedCap;
         }
     }
 
-    public static final Settings DEFAULTS = new Settings(1.0, 32, 8, 8, 8, 10, true, true);
+    public static final Settings DEFAULTS = new Settings(1.0, 2.0, 32, 8, 8, 8, 10, true, true);
 
     /** What one random tick finds around the block. */
     public record Facts(boolean spawningOn, boolean peaceful, boolean playerNear, int light, int nearby,
             double roll) {}
+
+    /**
+     * True if this try is followed by another one a little later. Chances are such that a random tick leads to
+     * {@code tries} tries on average, itself included. {@code roll} is a random number from 0 to 1.
+     */
+    public static boolean again(Settings s, double roll) {
+        return roll < 1.0 - 1.0 / s.tries();
+    }
 
     /** True if a mob standing on either soil is kept from teleporting (players never are). */
     public static boolean pinned(Settings s, boolean isMob, boolean onSoil) {
@@ -90,7 +99,12 @@ public final class SoilRules {
             problems.add("spawn_chance should be from 0 to 1");
             chance = d.spawnChance();
         }
-        return new Settings(chance,
+        double tries = number(o, "tries_per_random_tick", d.tries(), problems);
+        if (tries < 1 || tries > 20) {
+            problems.add("tries_per_random_tick should be from 1 to 20");
+            tries = d.tries();
+        }
+        return new Settings(chance, tries,
                 whole(o, "player_range", d.playerRange(), 0, 256, problems),
                 whole(o, "nearby_radius", d.nearbyRadius(), 1, 64, problems),
                 whole(o, "hexed_cap", d.hexedCap(), 0, 256, problems),
@@ -103,6 +117,7 @@ public final class SoilRules {
     public static JsonObject toJson(Settings s) {
         JsonObject o = new JsonObject();
         o.addProperty("spawn_chance", s.spawnChance());
+        o.addProperty("tries_per_random_tick", s.tries());
         o.addProperty("player_range", s.playerRange());
         o.addProperty("nearby_radius", s.nearbyRadius());
         o.addProperty("hexed_cap", s.hexedCap());

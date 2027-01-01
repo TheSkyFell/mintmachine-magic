@@ -14,10 +14,11 @@ The pack's own magic choices: Hephaestus Forge values and tooltips for other sch
 
 (1.4.0) **Hexed Soil** and **Charmed Soil**, spawning blocks modelled on Mob Grinding Utils' Dreadful and Delightful Dirt, named apart so nobody takes them for that mod. The pack makes 9 of each with a Witchery ritual (data files in the modpack, not in this jar).
 
-- On each random tick (about once a minute per block at the default tick speed) the block tries to spawn one mob on top: Hexed Soil one of this biome's monsters, Charmed Soil one of its animals, picked by the biome's spawn weights.
+- About twice a minute at the default tick speed (on each random tick, and since 1.6.1 as often again in between) the block tries to spawn one mob on top: Hexed Soil one of this biome's monsters, Charmed Soil one of its animals, picked by the biome's spawn weights.
 - Only while a player is within 32 blocks, and while fewer than 8 mobs of that kind are within 8 blocks.
 - Only mobs that walk on the ground and fit on the spot; never those in the entity tag `mintmachine_magic:spawning_soil_never` (this jar puts `#c:bosses` and the Warden in it). The mob's own light and ground rules are skipped.
 - Hexed Soil stops at light 10 or brighter, does nothing on Peaceful, and turns back into plain dirt when a random tick finds it under the open sky by day. Charmed Soil works in any light.
+- (1.6.1) Biomes list some peaceful mobs as monsters, such as Quark's Stonelings and Toretoises. Hexed Soil only spawns mobs that are monsters and enemies. The entity tags `mintmachine_magic:hexed_soil_never` and `hexed_soil_also` take out or let in others.
 - Nothing spawns while the `doMobSpawning` game rule is off. Other mods can still refuse a spawn (NeoForge's spawn position and finalize events).
 - (1.5.0) Mobs standing on either soil can't teleport: endermen and shulkers stay put, and so does a mob eating chorus fruit (NeoForge's teleport events; players aren't affected).
 - Their tooltips state the default numbers. Thaumaturge aspects for both are in this jar's data.

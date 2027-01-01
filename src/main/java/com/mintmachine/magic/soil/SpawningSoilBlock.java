@@ -2,7 +2,9 @@ package com.mintmachine.magic.soil;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.mintmachine.magic.soil.SoilRules.Kind;
 import com.mintmachine.magic.soil.SoilRules.Outcome;
@@ -25,6 +27,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -40,14 +43,21 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 
 /**
- * Hexed Soil (this biome's monsters) and Charmed Soil (its animals). On each random tick the block tries to spawn
- * one mob on top: a player has to be near, fewer than the cap of that kind of mob may be around, the mob has to be one
- * that walks on the ground, fits on the spot and isn't in {@code mintmachine_magic:spawning_soil_never} (bosses).
- * The mob's own light and ground rules are skipped, as for Mob Grinding Utils' blocks: Hexed Soil works up to light
- * 9 (settings), Charmed Soil in any light. Hexed Soil under the open sky by day burns back to plain dirt.
+ * Hexed Soil (this biome's monsters) and Charmed Soil (its animals). On each random tick, and now and then a little
+ * after one (settings), the block tries to spawn one mob on top: a player has to be near, fewer than the cap of that
+ * kind of mob may be around, the mob has to be one that walks on the ground, fits on the spot and isn't in
+ * {@code mintmachine_magic:spawning_soil_never} (bosses). The mob's own light and ground rules are skipped, as for Mob
+ * Grinding Utils' blocks: Hexed Soil works up to light 9 (settings), Charmed Soil in any light. Hexed Soil under the
+ * open sky by day burns back to plain dirt. Biomes list some peaceful mobs as monsters (Quark's Stonelings and
+ * Toretoises); Hexed Soil leaves those out.
  * Nothing spawns while the {@code doMobSpawning} game rule is off, and Hexed Soil does nothing on Peaceful.
  */
 public class SpawningSoilBlock extends Block {
+    private static final int SOONEST_TRY = 200;
+    private static final int LATEST_TRY = 600;
+    /** Whether a kind of mob is marked as an enemy; only a mob itself can tell. */
+    private static final Map<EntityType<?>, Boolean> ENEMIES = new ConcurrentHashMap<>();
+
     private final Kind kind;
 
     public SpawningSoilBlock(Kind kind, Properties properties) {
@@ -65,12 +75,24 @@ public class SpawningSoilBlock extends Block {
 
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        attempt(level, pos, random);
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        attempt(level, pos, random);
+    }
+
+    private void attempt(ServerLevel level, BlockPos pos, RandomSource random) {
         SoilRules.Settings s = SpawningSoil.settings();
         if (SoilRules.burns(kind, s, level.isDay(), level.canSeeSky(pos.above()))) {
             burn(level, pos);
             return;
         }
         trySpawn(level, pos, random, s);
+        if (SoilRules.again(s, random.nextDouble())) {
+            level.scheduleTick(pos, this, random.nextIntBetweenInclusive(SOONEST_TRY, LATEST_TRY));
+        }
     }
 
     /** Turns into plain dirt with smoke and a hiss. */
@@ -105,7 +127,7 @@ public class SpawningSoilBlock extends Block {
         List<MobSpawnSettings.SpawnerData> fits = new ArrayList<>();
         for (MobSpawnSettings.SpawnerData data : level.getBiome(pos).value().getMobSettings().getMobs(category)
                 .unwrap()) {
-            if (fits(level, spot, data.type)) {
+            if (fits(level, spot, data.type) && (kind == Kind.CHARMED || hostile(level, data.type))) {
                 fits.add(data);
             }
         }
@@ -151,6 +173,23 @@ public class SpawningSoilBlock extends Block {
             return false;
         }
         return level.noCollision(type.getSpawnAABB(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5));
+    }
+
+    /**
+     * A mob for Hexed Soil: counted among the monsters (others wouldn't count toward the cap) and an enemy. Endermen
+     * and zombified piglins are, though they leave players alone at first.
+     */
+    public static boolean hostile(ServerLevel level, EntityType<?> type) {
+        if (type.getCategory() != MobCategory.MONSTER || type.is(SpawningSoil.HEXED_NEVER)) {
+            return false;
+        }
+        return type.is(SpawningSoil.HEXED_ALSO) || ENEMIES.computeIfAbsent(type, t -> {
+            Entity entity = t.create(level);
+            if (entity != null) {
+                entity.discard();
+            }
+            return entity instanceof Enemy;
+        });
     }
 
     @Override

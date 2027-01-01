@@ -54,6 +54,13 @@ public final class SpawningSoil {
     public static final TagKey<EntityType<?>> NEVER = TagKey.create(Registries.ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(MagicBalance.MOD_ID, "spawning_soil_never"));
 
+    /** Mobs Hexed Soil never spawns though they pass for monsters: they don't attack unless provoked. */
+    public static final TagKey<EntityType<?>> HEXED_NEVER = TagKey.create(Registries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(MagicBalance.MOD_ID, "hexed_soil_never"));
+    /** Mobs that hunt players but aren't marked as enemies by their mod. */
+    public static final TagKey<EntityType<?>> HEXED_ALSO = TagKey.create(Registries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(MagicBalance.MOD_ID, "hexed_soil_also"));
+
     static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MagicBalance.MOD_ID);
     static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MagicBalance.MOD_ID);
 
@@ -139,12 +146,14 @@ public final class SpawningSoil {
             }
             JsonObject o = new JsonObject();
             o.addProperty("_about", "Hexed Soil spawns this biome's monsters on top and Charmed Soil its "
-                    + "animals, on random ticks (spawn_chance of them), while a player is within player_range blocks "
+                    + "animals, tries_per_random_tick times for each random tick of the block (about one a minute; "
+                    + "spawn_chance of the tries go ahead), while a player is within player_range blocks "
                     + "(0: always) and fewer than hexed_cap / charmed_cap such mobs are within nearby_radius. "
                     + "Hexed Soil stops at hexed_stopped_by_light or brighter, and turns to dirt under the "
                     + "daytime sky if hexed_burns_in_daylight. Mobs standing on either soil can't teleport if "
                     + "mobs_on_soil_cant_teleport. Mobs in the entity tag "
-                    + "mintmachine_magic:spawning_soil_never never spawn. Read when a server starts.");
+                    + "mintmachine_magic:spawning_soil_never never spawn, nor does Hexed Soil spawn mobs that aren't "
+                    + "hostile or are in hexed_soil_never. Read when a server starts.");
             SoilRules.toJson(SoilRules.DEFAULTS).entrySet().forEach(e -> o.add(e.getKey(), e.getValue()));
             Files.createDirectories(path.getParent());
             Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
